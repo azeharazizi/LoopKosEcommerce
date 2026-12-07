@@ -1,0 +1,11 @@
+{
+  "maxWhiteFringeAlpha": 0,
+  "wordmarkMaxWhiteFringeAlpha": 0,
+  "wordmarkSize": [
+    960,
+    370
+  ],
+  "adaptiveSafeZoneRatio": 0.4321,
+  "android12SafeZoneRatio": 0.4606,
+  "croppedLogoAspect": 0.8366
+}
