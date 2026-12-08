@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../core/theme.dart';
-import '../models/mock_data.dart';
 import '../providers/ecommerce_store_provider.dart';
 import '../widgets/app_background.dart';
 import '../widgets/loopkos_header.dart';
@@ -18,6 +17,14 @@ class AdminDashboardScreen extends StatefulWidget {
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _tabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) readStoreOrNull(context)?.syncFromSupabase();
+    });
+  }
 
   Future<void> _openInputResiDialog(
     BuildContext context,
@@ -126,6 +133,36 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<EcommerceStoreProvider>();
+    final auth = watchAuthOrNull(context);
+    final isAdmin = auth?.user?.isAdmin ?? false;
+
+    if (auth != null && !isAdmin) {
+      return AppBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: const LoopKosHeader(
+            currentRoute: '/admin',
+            title: 'Panel Admin LoopKos',
+            showBack: true,
+          ),
+          body: EmptyStateView(
+            icon: Icons.lock_outline_rounded,
+            title: 'Akses Khusus Admin',
+            subtitle:
+                'Halaman ini hanya dapat diakses oleh akun Admin LoopKos (admin@loopkos.id atau azharaziziwork@gmail.com).',
+            actionLabel:
+                auth.user == null ? 'Masuk Akun Admin' : 'Kembali ke Beranda',
+            onAction: () {
+              if (auth.user == null) {
+                Navigator.of(context).pushReplacementNamed('/login');
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            },
+          ),
+        ),
+      );
+    }
 
     return AppBackground(
       child: Scaffold(
@@ -149,20 +186,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.admin_panel_settings_rounded,
                       color: AppColors.warning,
                       size: 22,
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Mode Admin · Kelola Analitik (Traffic, Konversi, AOV), Pesanan & Resi, Stok Katalog, dan Pengajuan Retur.',
+                        'Mode Admin (Live Supabase) · Kelola Analitik (Traffic, Konversi, AOV), Pesanan & Resi, Stok Katalog, dan Retur.',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 12,
                           height: 1.4,
                         ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      onPressed: store.isSyncing
+                          ? null
+                          : () => store.syncFromSupabase(),
+                      tooltip: 'Sinkronkan dari Supabase',
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ],
@@ -183,7 +231,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                     _tabChip(
                       2,
-                      'Produk & Stok (${MockData.products.length})',
+                      'Produk & Stok (${store.catalogProducts.length})',
                       Icons.inventory_2_outlined,
                     ),
                     _tabChip(
@@ -541,8 +589,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildInventoryTab(EcommerceStoreProvider store) {
+    final products = store.catalogProducts;
     return Column(
-      children: MockData.products.map((p) {
+      children: products.map((p) {
         final id = p['id'].toString();
         final stock = store.stockForProduct(
           id,

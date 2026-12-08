@@ -6,11 +6,17 @@ class AuthUser {
   final String? phone;
   final String? bankAccount;
   final String? bankName;
+  final String role;
   final bool verified;
   final double rating;
   final int totalSales;
   final int totalPurchases;
   final String joinedAt;
+
+  bool get isAdmin =>
+      role.toLowerCase() == 'admin' ||
+      email.toLowerCase() == 'admin@loopkos.id' ||
+      email.toLowerCase() == 'azharaziziwork@gmail.com';
 
   AuthUser({
     required this.id,
@@ -20,6 +26,7 @@ class AuthUser {
     this.phone,
     this.bankAccount,
     this.bankName,
+    this.role = 'buyer',
     this.verified = false,
     this.rating = 5.0,
     this.totalSales = 0,
@@ -36,6 +43,7 @@ class AuthUser {
       phone: json['phone']?.toString(),
       bankAccount: json['bank_account']?.toString(),
       bankName: json['bank_name']?.toString(),
+      role: (json['role'] ?? 'buyer').toString(),
       verified: json['verified'] == true,
       rating: (json['rating'] is num) ? (json['rating'] as num).toDouble() : 5.0,
       totalSales: (json['total_sales'] is num) ? (json['total_sales'] as num).toInt() : 0,
@@ -59,6 +67,7 @@ class AuthUser {
       phone: phone ?? this.phone,
       bankAccount: bankAccount ?? this.bankAccount,
       bankName: bankName ?? this.bankName,
+      role: role,
       verified: verified,
       rating: rating,
       totalSales: totalSales,

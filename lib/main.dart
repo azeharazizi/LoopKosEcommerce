@@ -87,6 +87,8 @@ class LoopKosApp extends StatelessWidget {
                   return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 4));
                 case '/my-listings':
                   return MaterialPageRoute(builder: (_) => const MyListingsScreen());
+                case '/login':
+                  return MaterialPageRoute(builder: (_) => const LoginScreen());
                 case '/admin':
                   return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
                 case '/help':
@@ -167,7 +169,7 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (!isAuthenticated) {
-      return widget.unauthenticatedChild ?? const LoginScreen();
+      return widget.unauthenticatedChild ?? const MainShell();
     }
 
     return widget.authenticatedChild ?? const MainShell();

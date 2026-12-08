@@ -106,11 +106,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _handleCheckout() async {
     final auth = readAuthOrNull(context);
     final cart = context.read<CartProvider>();
+    final store = readStoreOrNull(context);
 
     if (auth == null || auth.accessToken == null || auth.user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kamu harus masuk terlebih dahulu.')),
+        const SnackBar(content: Text('Silakan masuk terlebih dahulu untuk checkout.')),
       );
+      Navigator.of(context).pushNamed('/login');
       return;
     }
     if (cart.items.isEmpty) {
@@ -119,7 +121,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
       return;
     }
-    if (_hasMixedSellers(cart)) {
+    if (store == null && _hasMixedSellers(cart)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Keranjang hanya dapat berisi barang dari satu penjual.'),
@@ -137,7 +139,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final deliveryFee = _deliveryFee;
     final voucherDiscount = _appliedVoucher?.calculateDiscount(cart.totalPrice) ?? 0;
     final total = math.max(0, cart.totalPrice + deliveryFee - voucherDiscount);
-    final store = readStoreOrNull(context);
 
     setState(() => _isSubmitting = true);
     try {
@@ -248,7 +249,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     final primarySeller = cart.items.first;
-    final mixedSellers = _hasMixedSellers(cart);
+    final store = watchStoreOrNull(context);
+    final mixedSellers = store == null && _hasMixedSellers(cart);
+    final sellerNames = cart.items.map((i) => i.sellerName).toSet().join(', ');
     final sellerInitial = primarySeller.sellerName.trim().isNotEmpty
         ? primarySeller.sellerName.trim()[0].toUpperCase()
         : 'P';
@@ -812,7 +815,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Penjual: ${primarySeller.sellerName}',
+                              'Penjual: $sellerNames',
                               style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w600,

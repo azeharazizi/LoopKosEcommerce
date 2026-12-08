@@ -180,14 +180,24 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: () => _openEditModal(context),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('Edit Profil'),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
+                    if (user == null)
+                      ElevatedButton.icon(
+                        onPressed: () => Navigator.of(context).pushNamed('/login'),
+                        icon: const Icon(Icons.login_rounded, size: 18),
+                        label: const Text('Masuk / Daftar Akun'),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                      )
+                    else
+                      ElevatedButton.icon(
+                        onPressed: () => _openEditModal(context),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Edit Profil'),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -460,33 +470,35 @@ class ProfileScreen extends StatelessWidget {
                       onTap: () =>
                           Navigator.of(context).pushNamed('/my-listings'),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      minTileHeight: 56,
-                      leading: const Icon(
-                        Icons.admin_panel_settings_outlined,
-                        color: AppColors.warning,
-                      ),
-                      title: Text(
-                        'Panel Admin & Analitik',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
+                    if (user?.isAdmin == true) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        minTileHeight: 56,
+                        leading: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: AppColors.warning,
                         ),
-                      ),
-                      subtitle: Text(
-                        'Kelola produk, stok, resi, retur, & laporan penjualan',
-                        style: TextStyle(
+                        title: Text(
+                          'Panel Admin & Analitik',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Kelola produk, stok, resi, retur, & laporan penjualan',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 12,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
                           color: AppColors.mutedForeground,
-                          fontSize: 12,
                         ),
+                        onTap: () => Navigator.of(context).pushNamed('/admin'),
                       ),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.mutedForeground,
-                      ),
-                      onTap: () => Navigator.of(context).pushNamed('/admin'),
-                    ),
+                    ],
                     const Divider(height: 1),
                     ListTile(
                       minTileHeight: 56,

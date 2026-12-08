@@ -29,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _catalogKey = GlobalKey();
 
   String? _selectedCategory;
+  String? _selectedCampus;
   String _searchQuery = '';
   String _sortBy = 'newest'; // newest | price_asc | price_desc | rating_desc
   bool _wishlistOnly = false;
@@ -41,7 +42,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _searchCtrl.addListener(_onSearchTextChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) readStoreOrNull(context)?.trackPageView();
+      if (mounted) {
+        final store = readStoreOrNull(context);
+        store?.trackPageView();
+        store?.syncFromSupabase();
+      }
     });
     _fetchProducts();
   }
@@ -115,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _searchCtrl.clear();
     setState(() {
       _selectedCategory = null;
+      _selectedCampus = null;
       _searchQuery = '';
       _sortBy = 'newest';
       _wishlistOnly = false;
@@ -124,6 +130,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Map<String, dynamic>> _displayedProducts(Set<String> wishlistIds) {
     var list = List<Map<String, dynamic>>.from(_products);
+    if (_selectedCampus != null && _selectedCampus!.isNotEmpty) {
+      list = list
+          .where((p) => (p['sellerCampus'] ?? '').toString() == _selectedCampus)
+          .toList();
+    }
     if (_wishlistOnly) {
       list = list.where((p) => wishlistIds.contains(p['id'].toString())).toList();
     }
@@ -173,6 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final visibleProducts = _displayedProducts(wishlistIds);
     final hasActiveFilter = _searchQuery.isNotEmpty ||
         _selectedCategory != null ||
+        _selectedCampus != null ||
         _wishlistOnly ||
         _sortBy != 'newest';
     final recommendations = _products
@@ -562,6 +574,60 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    if (store != null) ...[
+                      PopupMenuButton<String>(
+                        tooltip: 'Filter Kampus',
+                        color: AppColors.card,
+                        initialValue: _selectedCampus ?? '',
+                        onSelected: (v) => setState(
+                          () => _selectedCampus = v.isEmpty ? null : v,
+                        ),
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: '',
+                            child: Text('Semua Kampus'),
+                          ),
+                          ...AppConstants.campusOptions.map(
+                            (c) => PopupMenuItem(value: c, child: Text(c)),
+                          ),
+                        ],
+                        child: Container(
+                          height: 48,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: _selectedCampus != null
+                                ? AppColors.primary.withValues(alpha: 0.2)
+                                : AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _selectedCampus != null
+                                  ? AppColors.primaryBright
+                                  : AppColors.border,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.school_outlined,
+                                size: 17,
+                                color: AppColors.textPrimary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _selectedCampus == null ? 'Kampus' : 'Kampus ✓',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     PopupMenuButton<String>(
                       tooltip: 'Urutkan produk',
                       color: AppColors.card,
@@ -904,14 +970,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                       size: 16),
                                   label: const Text('Privasi & Retur'),
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () =>
-                                      Navigator.of(context).pushNamed('/admin'),
-                                  icon: const Icon(
-                                      Icons.admin_panel_settings_outlined,
-                                      size: 16),
-                                  label: const Text('Panel Admin'),
-                                ),
+                                if (watchAuthOrNull(context)?.user?.isAdmin == true)
+                                  OutlinedButton.icon(
+                                    onPressed: () =>
+                                        Navigator.of(context).pushNamed('/admin'),
+                                    icon: const Icon(
+                                        Icons.admin_panel_settings_outlined,
+                                        size: 16),
+                                    label: const Text('Panel Admin'),
+                                  ),
                               ],
                             ),
                           ],
@@ -1095,6 +1162,7 @@ class _ProductGridCard extends StatelessWidget {
       sellerName: rawSellerName,
       itemId: product['id'],
     );
+    final stock = (product['stock'] as num?)?.toInt() ?? 1;
     final item = CartItem(
       id: product['id'].toString(),
       name: (product['name'] ?? '').toString(),
@@ -1106,9 +1174,11 @@ class _ProductGridCard extends StatelessWidget {
       sellerPhone: product['sellerPhone']?.toString(),
       condition: (product['condition'] ?? 'Baik').toString(),
       location: (product['location'] ?? '').toString(),
+      maxStock: stock > 0 ? stock : 1,
     );
 
-    if (cart.hasDifferentSeller(item.sellerId)) {
+    final store = readStoreOrNull(context);
+    if (store == null && cart.hasDifferentSeller(item.sellerId)) {
       final currentSeller = cart.items.first.sellerName;
       final confirmed = await confirmReplaceCartDialog(
         context,
@@ -1154,7 +1224,10 @@ class _ProductGridCard extends StatelessWidget {
     final sellerName =
         (product['sellerName'] ?? product['seller']?['name'] ?? 'Penjual').toString();
     final location = (product['location'] ?? product['sellerCampus'] ?? '').toString();
-    final sellerLine = location.isNotEmpty ? '$sellerName · $location' : sellerName;
+    final stock = (product['stock'] as num?)?.toInt() ?? 1;
+    final sellerLine = location.isNotEmpty
+        ? '$sellerName · $location · Stok $stock'
+        : '$sellerName · Stok $stock';
     final price = (product['price'] as num?)?.toInt() ?? 0;
     final categoryIcon = AppConstants.categoryIconData(product['category']?.toString());
     final condition = (product['condition'] ?? 'Baik').toString();

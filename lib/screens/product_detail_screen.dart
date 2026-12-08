@@ -36,6 +36,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        readStoreOrNull(context)?.loadReviewsForProduct(widget.productId);
+      }
+    });
   }
 
   @override
@@ -110,6 +115,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       sellerPhone: product['sellerPhone']?.toString(),
       condition: (product['condition'] ?? 'Baik').toString(),
       location: (product['location'] ?? '').toString(),
+      maxStock: ((product['stock'] as num?)?.toInt() ?? 1) > 0
+          ? ((product['stock'] as num?)?.toInt() ?? 1)
+          : 1,
     );
   }
 

@@ -77,6 +77,9 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     watchStoreOrNull(context);
+    final auth = watchAuthOrNull(context);
+    final isAdmin = auth?.user?.isAdmin ?? false;
+    final isGuest = auth != null && auth.user == null;
     final cartCount = _readCartCountSafely(context);
     final topPadding = MediaQuery.of(context).padding.top;
     final hasTitle = title != null && title!.trim().isNotEmpty;
@@ -163,13 +166,14 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
-          _desktopNavItem(
-            context,
-            label: 'Panel Admin',
-            route: '/admin',
-            tabIndex: null,
-            icon: Icons.admin_panel_settings_outlined,
-          ),
+          if (isAdmin)
+            _desktopNavItem(
+              context,
+              label: 'Panel Admin',
+              route: '/admin',
+              tabIndex: null,
+              icon: Icons.admin_panel_settings_outlined,
+            ),
           _desktopNavItem(
             context,
             label: 'FAQ & Legal',
@@ -177,6 +181,17 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
             tabIndex: null,
             icon: Icons.help_outline_rounded,
           ),
+          if (isGuest) ...[
+            const SizedBox(width: 6),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pushNamed('/login'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(80, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+              child: const Text('Masuk'),
+            ),
+          ],
           const SizedBox(width: 4),
         ] else
           Expanded(

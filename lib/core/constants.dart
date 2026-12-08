@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class AppConstants {
-  static const String projectId = 'onsltmqoijolmndcdzxh';
+  static const String projectId = 'iyswdfgdisapbbryezoz';
   static const String publicAnonKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uc2x0bXFvaWpvbG1uZGNkenhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxODAwODYsImV4cCI6MjA5MTc1NjA4Nn0.6X6USIWFkXB5MZnOJEhenkf0QaDNpozod1Th8vrSDN0';
+      'sb_publishable_Ceqk4PHzBHaob04AuNVkbA_4YM9AII2';
 
   static const String supabaseUrl = 'https://$projectId.supabase.co';
-  static const String serverUrl = '$supabaseUrl/functions/v1/make-server-f1672a97';
+  static const String serverUrl = '$supabaseUrl/rest/v1';
 
   static const List<String> campusOptions = [
     'Universitas Indonesia',
