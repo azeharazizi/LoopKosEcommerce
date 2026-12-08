@@ -115,6 +115,20 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<String?> loginWithGoogle() async {
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? Uri.base.origin : null,
+      );
+      return null;
+    } on AuthException catch (e) {
+      return e.message;
+    } catch (e) {
+      return 'Gagal membuka login Google: $e';
+    }
+  }
+
   Future<void> logout() async {
     await Supabase.instance.client.auth.signOut();
   }

@@ -85,6 +85,24 @@ class _LoginScreenState extends State<LoginScreen> {
         _errorMsg = err;
       }
     });
+    if (err == null && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _handleGoogleLogin() async {
+    final auth = readAuthOrNull(context);
+    if (auth == null) return;
+    setState(() {
+      _errorMsg = '';
+      _isSubmitting = true;
+    });
+    final err = await auth.loginWithGoogle();
+    if (!mounted) return;
+    setState(() {
+      _isSubmitting = false;
+      if (err != null) _errorMsg = err;
+    });
   }
 
   void _showForgotPasswordSheet() {
@@ -535,6 +553,33 @@ class _LoginScreenState extends State<LoginScreen> {
                                         const Icon(Icons.arrow_forward_rounded, size: 18),
                                       ],
                                     ),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(child: Divider(color: AppColors.border)),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    'atau',
+                                    style: TextStyle(
+                                      color: AppColors.mutedForeground,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(child: Divider(color: AppColors.border)),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: _isSubmitting ? null : _handleGoogleLogin,
+                              icon: const Icon(Icons.g_mobiledata_rounded, size: 26),
+                              label: const Text('Masuk dengan Google'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(double.infinity, 48),
+                                backgroundColor: AppColors.surfaceElevated,
+                              ),
                             ),
                           ],
                         ),
