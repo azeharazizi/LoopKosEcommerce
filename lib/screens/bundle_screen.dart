@@ -142,6 +142,7 @@ class _BundleScreenState extends State<BundleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     final cart = context.watch<CartProvider>();
 
     return AppBackground(
@@ -227,10 +228,7 @@ class _BundleHeroBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0E1A30),
-            Color(0xFF162749),
-          ],
+          colors: AppColors.cardGradient,
         ),
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -663,10 +661,7 @@ class _BundleGraduateInfoCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF0E1A30),
-                  Color(0xFF162749),
-                ],
+                colors: AppColors.cardGradient,
               ),
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),

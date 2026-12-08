@@ -283,18 +283,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.error_outline_rounded,
                                       size: 18,
-                                      color: Color(0xFFFCA5A5),
+                                      color: AppColors.destructiveText,
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         _errorMsg,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: Color(0xFFFCA5A5),
+                                          color: AppColors.destructiveText,
                                           height: 1.4,
                                         ),
                                       ),

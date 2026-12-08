@@ -76,6 +76,7 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     final cartCount = _readCartCountSafely(context);
     final topPadding = MediaQuery.of(context).padding.top;
     final hasTitle = title != null && title!.trim().isNotEmpty;

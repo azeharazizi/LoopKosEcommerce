@@ -99,13 +99,10 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0E1A30),
-                      Color(0xFF162749),
-                    ],
+                    colors: AppColors.cardGradient,
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.border),
@@ -564,14 +561,14 @@ class ProfileScreen extends StatelessWidget {
 
               OutlinedButton.icon(
                 onPressed: () => _confirmLogout(context),
-                icon: const Icon(
+                icon: Icon(
                   Icons.logout_rounded,
-                  color: Color(0xFFF87171),
+                  color: AppColors.destructiveText,
                 ),
-                label: const Text(
+                label: Text(
                   'Keluar',
                   style: TextStyle(
-                    color: Color(0xFFF87171),
+                    color: AppColors.destructiveText,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

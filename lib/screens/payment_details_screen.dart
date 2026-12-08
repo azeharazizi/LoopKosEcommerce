@@ -720,28 +720,28 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle_outline_rounded,
-                                        color: Color(0xFF6EE7B7),
-                                        size: 20,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          'Bukti pembayaran terkirim. Penjual akan memverifikasi pembayaran kamu.',
-                                          style: TextStyle(
-                                            color: Color(0xFF6EE7B7),
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 13,
-                                            height: 1.4,
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle_outline_rounded,
+                                          color: AppColors.priceGreen,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            'Bukti pembayaran terkirim. Penjual akan memverifikasi pembayaran kamu.',
+                                            style: TextStyle(
+                                              color: AppColors.priceGreen,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13,
+                                              height: 1.4,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    ),
                                   if (_proofBytes != null ||
                                       (proofUrl != null && proofUrl.isNotEmpty)) ...[
                                     const SizedBox(height: 12),
@@ -777,14 +777,14 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                   const SizedBox(height: 12),
                                   OutlinedButton.icon(
                                     onPressed: () => MainShell.switchTab(context, 3),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.receipt_long_outlined,
                                       size: 18,
-                                      color: Color(0xFF6EE7B7),
+                                      color: AppColors.priceGreen,
                                     ),
-                                    label: const Text(
+                                    label: Text(
                                       'Lihat Riwayat Transaksi',
-                                      style: TextStyle(color: Color(0xFF6EE7B7)),
+                                      style: TextStyle(color: AppColors.priceGreen),
                                     ),
                                     style: OutlinedButton.styleFrom(
                                       minimumSize: const Size(48, 48),

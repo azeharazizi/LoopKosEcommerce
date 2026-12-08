@@ -220,11 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF0E1D38),
-                            Color(0xFF16325C),
-                            Color(0xFF0E2936),
-                          ],
+                          colors: AppColors.heroGradient,
                         ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(

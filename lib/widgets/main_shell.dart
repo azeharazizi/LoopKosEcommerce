@@ -91,6 +91,7 @@ class MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     final pages = _pages;
     final desktop = isDesktopViewport(context);
     return AppBackground(

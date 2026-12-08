@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import 'ui_kit.dart';
 
 class _AppBackgroundScope extends InheritedWidget {
   const _AppBackgroundScope({required super.child});
@@ -24,6 +25,7 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     if (!forcePaint && _AppBackgroundScope.hasAncestor(context)) {
       return child;
     }

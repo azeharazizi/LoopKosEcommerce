@@ -34,7 +34,15 @@ class AppColors {
   static Color get priceGreen =>
       isLight ? const Color(0xFF059669) : const Color(0xFF34D399);
   static Color get navBarBg =>
-      isLight ? const Color(0xF2FFFFFF) : const Color(0xCC060E1D);
+      isLight ? const Color(0xF5FFFFFF) : const Color(0xCC060E1D);
+  static Color get destructiveText =>
+      isLight ? const Color(0xFFDC2626) : const Color(0xFFF87171);
+  static List<Color> get heroGradient => isLight
+      ? const [Color(0xFFEFF6FF), Color(0xFFDBEAFE), Color(0xFFECFDF5)]
+      : const [Color(0xFF0E1D38), Color(0xFF16325C), Color(0xFF0E2936)];
+  static List<Color> get cardGradient => isLight
+      ? const [Color(0xFFFFFFFF), Color(0xFFEFF6FF)]
+      : const [Color(0xFF0E1A30), Color(0xFF162749)];
 
   static const Color primary = Color(0xFF2563EB);
   static const Color primaryBright = Color(0xFF3B82F6);
