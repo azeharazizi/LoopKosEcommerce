@@ -71,6 +71,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _imgIdx = 0;
         _isLoading = false;
       });
+      readStoreOrNull(context)?.recordRecentlyViewed(p);
     } catch (_) {
       if (!mounted) return;
       if (widget.loader != null) {
@@ -809,6 +810,82 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
 
+              const SizedBox(height: 12),
+
+              // Shipping & Buyer Protection Card (ala Tokopedia / Shopee)
+              AppCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.local_shipping_outlined,
+                          size: 18,
+                          color: AppColors.primaryText,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Dikirim dari ${sellerCampus.isNotEmpty ? sellerCampus : "Area Kampus"}',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                'Ambil ke Kos Pemilik / COD (Rp 0) · GoSend / GrabExpress (Rp 15.000) · Pick-Up Kos (Rp 25.000)',
+                                style: TextStyle(
+                                  color: AppColors.mutedForeground,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 18),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: 18,
+                          color: AppColors.priceGreen,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Proteksi Pembeli LoopKos',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                'Garansi retur 2×24 jam jika barang tidak sesuai deskripsi/foto',
+                                style: TextStyle(
+                                  color: AppColors.mutedForeground,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
               const SizedBox(height: 16),
 
               // Description Card
@@ -986,6 +1063,98 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                         ),
                       ),
+                      // Related Products Carousel (ala Tokopedia / Shopee)
+                      if (store != null) ...[
+                        Builder(
+                          builder: (_) {
+                            final related = store.catalogProducts
+                                .where((p) =>
+                                    p['id'].toString() != prodId &&
+                                    p['category'] == product['category'])
+                                .take(5)
+                                .toList();
+                            if (related.isEmpty) return const SizedBox.shrink();
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 14),
+                                Text(
+                                  'PRODUK SERUPA LAINNYA',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.mutedForeground,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 92,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: related.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(width: 10),
+                                    itemBuilder: (ctx, i) {
+                                      final rp = related[i];
+                                      return SizedBox(
+                                        width: 210,
+                                        child: AppCard(
+                                          padding: const EdgeInsets.all(10),
+                                          onTap: () => Navigator.of(context)
+                                              .pushReplacementNamed(
+                                            '/product',
+                                            arguments: rp['id'].toString(),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                (rp['name'] ?? '').toString(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: AppColors.textPrimary,
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                              Text(
+                                                (rp['sellerCampus'] ?? '')
+                                                    .toString(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color:
+                                                      AppColors.mutedForeground,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                              Text(
+                                                AppConstants.formatRp(
+                                                  (rp['price'] as num?) ?? 0,
+                                                ),
+                                                style: TextStyle(
+                                                  color: AppColors.priceGreen,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   );
                 },
@@ -1048,6 +1217,112 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
+                      // Rating Breakdown Card (ala Tokopedia / Shopee)
+                      if (store != null) ...[
+                        Builder(
+                          builder: (_) {
+                            final totalRev = reviews.length;
+                            final avg = totalRev == 0
+                                ? 4.8
+                                : reviews.fold<double>(
+                                        0, (s, r) => s + r.rating) /
+                                    totalRev;
+                            int countStars(int star) => reviews
+                                .where((r) => r.rating.round() == star)
+                                .length;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: AppCard(
+                                padding: const EdgeInsets.all(14),
+                                child: Row(
+                                  children: [
+                                    Column(
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.star_rounded,
+                                                color: AppColors.warning,
+                                                size: 26),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              avg.toStringAsFixed(1),
+                                              style: TextStyle(
+                                                color: AppColors.textPrimary,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Text(
+                                          '$totalRev ulasan',
+                                          style: TextStyle(
+                                            color: AppColors.mutedForeground,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 18),
+                                    Expanded(
+                                      child: Column(
+                                        children: [5, 4, 3].map((star) {
+                                          final c = countStars(star);
+                                          final ratio = totalRev == 0
+                                              ? 0.0
+                                              : c / totalRev;
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 2),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  '$star★',
+                                                  style: TextStyle(
+                                                    color: AppColors
+                                                        .textSecondary,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            99),
+                                                    child:
+                                                        LinearProgressIndicator(
+                                                      value: ratio,
+                                                      minHeight: 6,
+                                                      backgroundColor: AppColors
+                                                          .surfaceElevated,
+                                                      color: AppColors.warning,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  '$c',
+                                                  style: TextStyle(
+                                                    color: AppColors
+                                                        .mutedForeground,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                       ...reviews.map(
                         (r) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -1111,6 +1386,98 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                         ),
                       ),
+                      // Related Products Carousel (ala Tokopedia / Shopee)
+                      if (store != null) ...[
+                        Builder(
+                          builder: (_) {
+                            final related = store.catalogProducts
+                                .where((p) =>
+                                    p['id'].toString() != prodId &&
+                                    p['category'] == product['category'])
+                                .take(5)
+                                .toList();
+                            if (related.isEmpty) return const SizedBox.shrink();
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 14),
+                                Text(
+                                  'PRODUK SERUPA LAINNYA',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.mutedForeground,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 92,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: related.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(width: 10),
+                                    itemBuilder: (ctx, i) {
+                                      final rp = related[i];
+                                      return SizedBox(
+                                        width: 210,
+                                        child: AppCard(
+                                          padding: const EdgeInsets.all(10),
+                                          onTap: () => Navigator.of(context)
+                                              .pushReplacementNamed(
+                                            '/product',
+                                            arguments: rp['id'].toString(),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                (rp['name'] ?? '').toString(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: AppColors.textPrimary,
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                              Text(
+                                                (rp['sellerCampus'] ?? '')
+                                                    .toString(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color:
+                                                      AppColors.mutedForeground,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                              Text(
+                                                AppConstants.formatRp(
+                                                  (rp['price'] as num?) ?? 0,
+                                                ),
+                                                style: TextStyle(
+                                                  color: AppColors.priceGreen,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   );
                 },

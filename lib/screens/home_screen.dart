@@ -32,6 +32,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String? _selectedCategory;
   String? _selectedCampus;
+  String _priceRange = 'all'; // all | under50 | 50to150 | over150
+  String? _selectedCondition;
   String _searchQuery = '';
   String _sortBy = 'newest'; // newest | price_asc | price_desc | rating_desc
   bool _wishlistOnly = false;
@@ -346,6 +348,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedCategory = null;
       _selectedCampus = null;
+      _priceRange = 'all';
+      _selectedCondition = null;
       _searchQuery = '';
       _sortBy = 'newest';
       _wishlistOnly = false;
@@ -359,6 +363,22 @@ class _HomeScreenState extends State<HomeScreen> {
       list = list
           .where((p) => (p['sellerCampus'] ?? '').toString() == _selectedCampus)
           .toList();
+    }
+    if (_selectedCondition != null && _selectedCondition!.isNotEmpty) {
+      list = list
+          .where((p) => (p['condition'] ?? '').toString() == _selectedCondition)
+          .toList();
+    }
+    if (_priceRange != 'all') {
+      list = list.where((p) {
+        final price = (p['price'] as num?)?.toInt() ?? 0;
+        return switch (_priceRange) {
+          'under50' => price <= 50000,
+          '50to150' => price > 50000 && price <= 150000,
+          'over150' => price > 150000,
+          _ => true,
+        };
+      }).toList();
     }
     if (_wishlistOnly) {
       list = list.where((p) => wishlistIds.contains(p['id'].toString())).toList();
@@ -410,6 +430,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final hasActiveFilter = _searchQuery.isNotEmpty ||
         _selectedCategory != null ||
         _selectedCampus != null ||
+        _priceRange != 'all' ||
+        _selectedCondition != null ||
         _wishlistOnly ||
         _sortBy != 'newest';
     final recommendations = _products
@@ -1080,7 +1102,101 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
+                if (store != null) ...[
+                  const SizedBox(height: 8),
+                  // Price Range & Condition Filter Bar (ala Tokopedia / Shopee)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _priceChip('all', 'Semua Harga'),
+                        _priceChip('under50', '< Rp 50rb'),
+                        _priceChip('50to150', 'Rp 50rb – 150rb'),
+                        _priceChip('over150', '> Rp 150rb'),
+                        const SizedBox(width: 6),
+                        ...AppConstants.conditions.take(3).map(
+                              (cond) => _conditionChip(cond),
+                            ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
+
+                // Recently Viewed Strip (ala Tokopedia / Shopee Personalization)
+                if (store != null &&
+                    !_isLoading &&
+                    !hasActiveFilter &&
+                    store.recentlyViewed.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.history_rounded,
+                        size: 16,
+                        color: AppColors.primaryText,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Terakhir Dilihat',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 84,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: store.recentlyViewed.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (context, idx) {
+                        final rv = store.recentlyViewed[idx];
+                        return SizedBox(
+                          width: 205,
+                          child: AppCard(
+                            padding: const EdgeInsets.all(10),
+                            onTap: () => Navigator.of(context).pushNamed(
+                              '/product',
+                              arguments: rv['id'].toString(),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  (rv['name'] ?? '').toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  AppConstants.formatRp(
+                                    (rv['price'] as num?) ?? 0,
+                                  ),
+                                  style: TextStyle(
+                                    color: AppColors.priceGreen,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
 
                 // Flash Sale Pindahan Kos with Live Countdown (ala Shopee Flash Sale)
                 if (store != null &&
@@ -1493,7 +1609,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 14),
                         Text(
-                          '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Kurir: LoopKos Express, J&T, GoSend',
+                          '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Pengiriman: Ambil di Kos Pemilik, GoSend / GrabExpress, Kurir Lokal',
                           style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 11,
@@ -1507,6 +1623,51 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _priceChip(String id, String label) {
+    final active = _priceRange == id;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: ChoiceChip(
+        selected: active,
+        onSelected: (_) => setState(() => _priceRange = id),
+        label: Text(label),
+        selectedColor: AppColors.primary.withValues(alpha: 0.2),
+        backgroundColor: AppColors.surfaceElevated,
+        side: BorderSide(
+          color: active ? AppColors.primaryBright : AppColors.border,
+        ),
+        labelStyle: TextStyle(
+          color: active ? AppColors.primaryText : AppColors.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _conditionChip(String cond) {
+    final active = _selectedCondition == cond;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: FilterChip(
+        selected: active,
+        onSelected: (_) =>
+            setState(() => _selectedCondition = active ? null : cond),
+        label: Text(cond),
+        selectedColor: AppColors.success.withValues(alpha: 0.18),
+        backgroundColor: AppColors.surfaceElevated,
+        side: BorderSide(
+          color: active ? AppColors.priceGreen : AppColors.border,
+        ),
+        labelStyle: TextStyle(
+          color: active ? AppColors.priceGreen : AppColors.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

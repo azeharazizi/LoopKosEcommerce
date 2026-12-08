@@ -21,23 +21,38 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   String _deliveryMethod = 'pickup';
-  String _courierName = 'LoopKos Express';
+  String _courierName = 'Antar ke Kos Pembeli';
   String _paymentMethod = 'ewallet_qris';
   late final TextEditingController _addressCtrl;
   final _notesCtrl = TextEditingController();
   final _voucherCtrl = TextEditingController();
+  final Set<String> _deselectedIds = {};
   VoucherModel? _appliedVoucher;
   String? _voucherError;
   bool _isSubmitting = false;
 
-  static const Map<String, int> _courierFees = {
-    'LoopKos Express': 15000,
-    'J&T Express': 18000,
-    'GoSend / GrabExpress': 20000,
+  static const Map<String, ({int fee, String eta})> _courierOptions = {
+    'Antar ke Kos Pembeli': (fee: 15000, eta: 'Hari ini · diantar penjual/kurir kos'),
+    'GoSend / GrabExpress': (fee: 20000, eta: 'Instant 30–60 menit via ojol'),
   };
 
   int get _deliveryFee =>
-      _deliveryMethod == 'courier' ? (_courierFees[_courierName] ?? 15000) : 0;
+      _deliveryMethod == 'courier' ? (_courierOptions[_courierName]?.fee ?? 15000) : 0;
+
+  String get _resolvedCourierLabel => switch (_deliveryMethod) {
+        'meetup' => 'Ketemuan di 1 Tempat (Kampus)',
+        'courier' => _courierName,
+        _ => 'Ambil di Kos Pemilik (Pickup)',
+      };
+
+  List<CartItem> _selectedItems(CartProvider cart) =>
+      cart.items.where((i) => !_deselectedIds.contains(i.id)).toList();
+
+  int _selectedSubtotal(List<CartItem> items) =>
+      items.fold<int>(0, (sum, i) => sum + i.lineTotal);
+
+  int _selectedBundleDiscount(List<CartItem> items) =>
+      items.fold<int>(0, (sum, i) => sum + (math.max(0, i.discount) * i.quantity));
 
   @override
   void initState() {
@@ -136,14 +151,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    final chosenItems = _selectedItems(cart);
+    if (chosenItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Centang minimal 1 barang untuk checkout.')),
+      );
+      return;
+    }
+
     final deliveryFee = _deliveryFee;
-    final voucherDiscount = _appliedVoucher?.calculateDiscount(cart.totalPrice) ?? 0;
-    final total = math.max(0, cart.totalPrice + deliveryFee - voucherDiscount);
+    final subtotal = _selectedSubtotal(chosenItems);
+    final voucherDiscount = _appliedVoucher?.calculateDiscount(subtotal) ?? 0;
+    final total = math.max(0, subtotal + deliveryFee - voucherDiscount);
 
     setState(() => _isSubmitting = true);
     try {
-      final first = cart.items.first;
-      final itemsPayload = cart.items
+      final first = chosenItems.first;
+      final itemsPayload = chosenItems
           .map((i) => {
                 'id': i.id,
                 'name': i.name,
@@ -169,10 +193,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'sellerPhone': first.sellerPhone,
         'totalPrice': total,
         'deliveryMethod': _deliveryMethod,
-        'courierName':
-            _deliveryMethod == 'courier' ? _courierName : 'Ambil Sendiri (Pickup)',
+        'courierName': _resolvedCourierLabel,
         'deliveryAddress':
-            _deliveryMethod == 'courier' ? _addressCtrl.text.trim() : '',
+            _deliveryMethod == 'pickup' ? '' : _addressCtrl.text.trim(),
         'deliveryFee': deliveryFee,
         'paymentMethod': _paymentMethod,
         'voucherCode': _appliedVoucher?.code,
@@ -189,8 +212,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'status': initialStatus,
         'paymentMethod': _paymentMethod,
         'paymentGatewayRef': gatewayRef,
-        'courierName':
-            _deliveryMethod == 'courier' ? _courierName : 'Ambil Sendiri (Pickup)',
+        'courierName': _resolvedCourierLabel,
         'voucherCode': _appliedVoucher?.code,
         'voucherDiscount': voucherDiscount,
         'totalPrice': total,
@@ -223,10 +245,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    final chosenItems = _selectedItems(cart);
+    final subtotal = _selectedSubtotal(chosenItems);
+    final bundleSavings = _selectedBundleDiscount(chosenItems);
     final deliveryFee = _deliveryFee;
-    final voucherDiscount =
-        _appliedVoucher?.calculateDiscount(cart.totalPrice) ?? 0;
-    final total = math.max(0, cart.totalPrice + deliveryFee - voucherDiscount);
+    final voucherDiscount = _appliedVoucher?.calculateDiscount(subtotal) ?? 0;
+    final totalSavings = bundleSavings + voucherDiscount;
+    final total = math.max(0, subtotal + deliveryFee - voucherDiscount);
 
     if (cart.items.isEmpty) {
       return AppBackground(
@@ -341,11 +366,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       if (idx > 0) const Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 10,
                           vertical: 12,
                         ),
                         child: Row(
                           children: [
+                            Checkbox(
+                              value: !_deselectedIds.contains(cart.items[idx].id),
+                              activeColor: AppColors.primary,
+                              onChanged: (checked) {
+                                setState(() {
+                                  if (checked == true) {
+                                    _deselectedIds.remove(cart.items[idx].id);
+                                  } else {
+                                    _deselectedIds.add(cart.items[idx].id);
+                                  }
+                                });
+                              },
+                            ),
                             Container(
                               width: 56,
                               height: 56,
@@ -483,28 +521,53 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const SizedBox(height: 10),
               _deliveryOption(
                 'pickup',
-                'Ambil Sendiri (Pickup)',
-                'Gratis — Ambil langsung di lokasi penjual',
+                'Ambil ke Kos Pemilik (Pickup)',
+                'Gratis (Rp 0) — Ambil langsung di alamat kos penjual',
               ),
               const SizedBox(height: 10),
               _deliveryOption(
+                'meetup',
+                'Ketemuan di 1 Tempat (Titik Temu Kampus)',
+                'Gratis (Rp 0) — COD / serah terima di area kampus',
+              ),
+              if (_deliveryMethod == 'meetup') ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Lokasi Titik Ketemuan',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _addressCtrl,
+                  style: TextStyle(color: AppColors.textPrimary),
+                  decoration: const InputDecoration(
+                    hintText: 'Contoh: Kantin Pusat ITS / Perpustakaan / Gerbang Utama',
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              _deliveryOption(
                 'courier',
-                'Kurir / Antar ke Kos',
-                'Mulai Rp 15.000 — Pilih kurir & dapat nomor resi',
+                'Antar ke Kos Pembeli / GoSend',
+                'Mulai Rp 15.000 — Diantar ke kos kamu atau via GoSend/GrabExpress',
               ),
               if (_deliveryMethod == 'courier') ...[
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _courierFees.entries.map((entry) {
+                  children: _courierOptions.entries.map((entry) {
                     final selected = _courierName == entry.key;
                     return ChoiceChip(
                       selected: selected,
                       onSelected: (_) =>
                           setState(() => _courierName = entry.key),
                       label: Text(
-                        '${entry.key} (${AppConstants.formatRp(entry.value)})',
+                        '${entry.key} (${AppConstants.formatRp(entry.value.fee)} · ${entry.value.eta})',
                       ),
                       selectedColor: AppColors.primary,
                       backgroundColor: AppColors.surfaceElevated,
@@ -701,14 +764,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Subtotal (${cart.totalQuantity} barang)',
+                          'Subtotal (${chosenItems.fold<int>(0, (s, i) => s + i.quantity)} barang dipilih)',
                           style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 14,
                           ),
                         ),
                         Text(
-                          AppConstants.formatRp(cart.totalPrice),
+                          AppConstants.formatRp(subtotal),
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
@@ -790,6 +853,42 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                       ],
                     ),
+                    if (totalSavings > 0) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.success.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.savings_outlined,
+                              size: 18,
+                              color: AppColors.priceGreen,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Yeay! Kamu hemat ${AppConstants.formatRp(totalSavings)} pada pesanan ini!',
+                                style: TextStyle(
+                                  color: AppColors.priceGreen,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(12),

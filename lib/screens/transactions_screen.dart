@@ -166,7 +166,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   Future<void> _inputResiAction(String txId, String currentCourier) async {
     final courierCtrl = TextEditingController(
-      text: currentCourier.isNotEmpty ? currentCourier : 'LoopKos Express',
+      text: currentCourier.isNotEmpty ? currentCourier : 'Antar ke Kos / GoSend',
     );
     final resiCtrl = TextEditingController(
       text: 'LPK-${DateTime.now().millisecondsSinceEpoch % 10000000}',
@@ -890,6 +890,231 @@ class _TxCard extends StatelessWidget {
     );
   }
 
+  Future<void> _showTrackingTimelineDialog(
+    BuildContext context,
+    Map<String, dynamic> tx,
+  ) async {
+    final status = (tx['status'] ?? 'pending_payment').toString();
+    final stepRank = switch (status) {
+      'completed' => 4,
+      'shipped' => 3,
+      'payment_verified' => 2,
+      'payment_uploaded' => 1,
+      _ => 0,
+    };
+    final steps = [
+      (title: 'Pesanan Dibuat', sub: 'Order #${tx['id']} tercatat di sistem'),
+      (title: 'Pembayaran Diverifikasi', sub: 'Metode: ${tx['paymentMethod'] ?? 'manual'}'),
+      (title: 'Diserahkan ke Kurir', sub: 'Pengiriman: ${tx['courierName'] ?? 'Antar ke Kos / GoSend'}'),
+      (title: 'Dalam Pengiriman', sub: 'No. Resi: ${tx['trackingNumber'] ?? '-'}'),
+      (title: 'Pesanan Diterima & Selesai', sub: 'Terima kasih telah mendukung ekonomi sirkular!'),
+    ];
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.local_shipping_outlined,
+                color: AppColors.primaryBright, size: 22),
+            SizedBox(width: 8),
+            Text('Lacak Pengiriman'),
+          ],
+        ),
+        content: SizedBox(
+          width: 360,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(steps.length, (i) {
+              final done = i <= stepRank;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      done
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 20,
+                      color: done
+                          ? AppColors.priceGreen
+                          : AppColors.mutedForeground,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            steps[i].title,
+                            style: TextStyle(
+                              color: done
+                                  ? AppColors.textPrimary
+                                  : AppColors.mutedForeground,
+                              fontWeight:
+                                  done ? FontWeight.bold : FontWeight.w500,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            steps[i].sub,
+                            style: TextStyle(
+                              color: AppColors.mutedForeground,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showInvoiceDialog(
+    BuildContext context,
+    Map<String, dynamic> tx,
+  ) async {
+    final items = List<Map<String, dynamic>>.from(tx['items'] ?? []);
+    final total = (tx['totalPrice'] as num?)?.toInt() ?? 0;
+    final fee = (tx['deliveryFee'] as num?)?.toInt() ?? 0;
+    final vDisc = (tx['voucherDiscount'] as num?)?.toInt() ?? 0;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.receipt_long_rounded,
+                color: AppColors.primaryBright, size: 22),
+            SizedBox(width: 8),
+            Text('Invoice Digital LoopKos'),
+          ],
+        ),
+        content: SizedBox(
+          width: 380,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'No. Pesanan: ${tx['id']}',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  'Penjual: ${tx['sellerName'] ?? '-'} · Metode: ${tx['paymentMethod'] ?? 'manual'}',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                  ),
+                ),
+                const Divider(height: 18),
+                ...items.map(
+                  (it) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${it['name']} (x${it['qty'] ?? 1})',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          AppConstants.formatRp((it['price'] as num?) ?? 0),
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Divider(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Ongkos Kirim',
+                        style: TextStyle(
+                            color: AppColors.mutedForeground, fontSize: 12)),
+                    Text(
+                      fee == 0 ? 'Gratis' : AppConstants.formatRp(fee),
+                      style: TextStyle(
+                          color: AppColors.textPrimary, fontSize: 12),
+                    ),
+                  ],
+                ),
+                if (vDisc > 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Voucher (${tx['voucherCode'] ?? ''})',
+                          style: TextStyle(
+                              color: AppColors.priceGreen, fontSize: 12)),
+                      Text('-${AppConstants.formatRp(vDisc)}',
+                          style: TextStyle(
+                              color: AppColors.priceGreen, fontSize: 12)),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'TOTAL BAYAR',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      AppConstants.formatRp(total),
+                      style: TextStyle(
+                        color: AppColors.priceGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openRejectDialog(BuildContext context) async {
     final reason = await showDialog<String>(
       context: context,
@@ -1040,6 +1265,16 @@ class _TxCard extends StatelessWidget {
                             ),
                           ),
                           IconButton(
+                            onPressed: () =>
+                                _showTrackingTimelineDialog(context, tx),
+                            tooltip: 'Lacak Pengiriman',
+                            icon: Icon(
+                              Icons.timeline_rounded,
+                              size: 18,
+                              color: AppColors.priceGreen,
+                            ),
+                          ),
+                          IconButton(
                             onPressed: () {
                               Clipboard.setData(
                                 ClipboardData(
@@ -1063,6 +1298,15 @@ class _TxCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => _showInvoiceDialog(context, tx),
+                      icon: const Icon(Icons.receipt_long_outlined, size: 16),
+                      label: const Text('Lihat Invoice'),
+                    ),
+                  ),
                   if (tx['returnStatus'] != null &&
                       tx['returnStatus'].toString().isNotEmpty) ...[
                     const SizedBox(height: 8),

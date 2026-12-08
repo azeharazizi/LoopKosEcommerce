@@ -32,7 +32,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     Map<String, dynamic> tx,
   ) async {
     final courierCtrl = TextEditingController(
-      text: (tx['courierName'] ?? 'LoopKos Express').toString(),
+      text: (tx['courierName'] ?? 'Antar ke Kos / GoSend').toString(),
     );
     final resiCtrl = TextEditingController(
       text: (tx['trackingNumber'] ??

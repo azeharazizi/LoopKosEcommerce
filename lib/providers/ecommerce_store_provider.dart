@@ -12,6 +12,7 @@ class EcommerceStoreProvider extends ChangeNotifier {
   final Map<String, int> _stockOverrides = {};
   final Map<String, Map<String, dynamic>> _txMetaById = {};
   List<Map<String, dynamic>> _liveProducts = [];
+  final List<Map<String, dynamic>> _recentlyViewed = [];
   List<Map<String, dynamic>> _localTransactions = [];
   List<ReturnRequestModel> _returnRequests = [];
   bool _isSyncing = false;
@@ -121,6 +122,20 @@ class EcommerceStoreProvider extends ChangeNotifier {
 
   List<Map<String, dynamic>> get catalogProducts =>
       List.unmodifiable(_liveProducts);
+
+  List<Map<String, dynamic>> get recentlyViewed =>
+      List.unmodifiable(_recentlyViewed);
+
+  void recordRecentlyViewed(Map<String, dynamic> product) {
+    final id = product['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    _recentlyViewed.removeWhere((p) => p['id']?.toString() == id);
+    _recentlyViewed.insert(0, Map<String, dynamic>.from(product));
+    if (_recentlyViewed.length > 8) {
+      _recentlyViewed.removeLast();
+    }
+    notifyListeners();
+  }
 
   // --- Wishlist ---
   Set<String> get wishlistIds => Set.unmodifiable(_wishlistIds);
