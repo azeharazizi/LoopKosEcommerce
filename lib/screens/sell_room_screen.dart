@@ -339,6 +339,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     if (_isDone) {
       return AppBackground(
         child: Scaffold(
@@ -438,8 +439,10 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
         appBar: const LoopKosHeader(currentRoute: '/sell', title: 'Jual Barang'),
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 820,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Stepper
               Row(
@@ -540,8 +543,8 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                   height: 92,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                                    color: Colors.white.withValues(alpha: 0.05),
+                                    border: Border.all(color: AppColors.border),
+                                    color: AppColors.surfaceElevated,
                                   ),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1117,6 +1120,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -1137,16 +1141,17 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                 ? AppColors.success
                 : active
                     ? AppColors.primaryBright
-                    : Colors.white.withValues(alpha: 0.1),
+                    : AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(8),
+            border: done || active ? null : Border.all(color: AppColors.border),
           ),
           child: Center(
             child: done
                 ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
                 : Text(
                     '$n',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: active ? Colors.white : AppColors.textSecondary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -1171,7 +1176,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
       width: 36,
       height: 2,
       margin: const EdgeInsets.only(bottom: 14, left: 4, right: 4),
-      color: active ? AppColors.primaryBright : Colors.white.withValues(alpha: 0.15),
+      color: active ? AppColors.primaryBright : AppColors.border,
     );
   }
 

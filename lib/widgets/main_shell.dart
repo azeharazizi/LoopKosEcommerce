@@ -62,7 +62,7 @@ class MainShellState extends State<MainShell> {
 
   List<Widget> get _pages =>
       widget.pages ??
-      const [
+      [
         HomeScreen(),
         BundleScreen(),
         SellRoomScreen(),

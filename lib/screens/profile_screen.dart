@@ -74,6 +74,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchStoreOrNull(context);
     final auth = watchAuthOrNull(context);
     final user = auth?.user;
     final sold = user?.totalSales ?? 0;

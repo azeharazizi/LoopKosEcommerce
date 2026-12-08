@@ -85,6 +85,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final content = Padding(
       padding: padding ?? const EdgeInsets.all(16),
       child: child,
@@ -122,9 +123,13 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = color.computeLuminance() > 0.35
-        ? color
-        : Color.lerp(color, AppColors.textPrimary, 0.52) ?? AppColors.textPrimary;
+    Theme.of(context);
+    final foreground = AppColors.isLight
+        ? (Color.lerp(color, const Color(0xFF0F172A), 0.35) ?? color)
+        : (color.computeLuminance() > 0.35
+            ? color
+            : Color.lerp(color, AppColors.textPrimary, 0.52) ??
+                AppColors.textPrimary);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

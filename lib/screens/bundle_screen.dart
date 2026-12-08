@@ -206,8 +206,8 @@ class _BundleScreenState extends State<BundleScreen> {
                                         ),
                                       );
                                     }),
-                                    const _BundleGraduateInfoCard(),
-                                  ],
+                                      _BundleGraduateInfoCard(),
+                                    ],
                                 ),
                   ),
                 ),
@@ -650,6 +650,7 @@ class _BundleGraduateInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
