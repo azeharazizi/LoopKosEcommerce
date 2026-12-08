@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/constants.dart';
 import 'core/theme.dart';
@@ -34,11 +35,19 @@ Future<void> main() async {
     url: AppConstants.supabaseUrl,
     publishableKey: AppConstants.publicAnonKey,
   );
-  runApp(const LoopKosApp());
+  bool initialLightMode = false;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    initialLightMode = prefs.getBool('loopkos_light_mode') ?? false;
+  } catch (_) {}
+  AppColors.isLight = initialLightMode;
+  runApp(LoopKosApp(initialLightMode: initialLightMode));
 }
 
 class LoopKosApp extends StatelessWidget {
-  const LoopKosApp({super.key});
+  final bool initialLightMode;
+
+  const LoopKosApp({super.key, this.initialLightMode = false});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +55,10 @@ class LoopKosApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()),
-        ChangeNotifierProvider(create: (_) => EcommerceStoreProvider()),
+        ChangeNotifierProvider(
+          create: (_) =>
+              EcommerceStoreProvider(initialLightMode: initialLightMode),
+        ),
       ],
       child: Builder(
         builder: (context) {

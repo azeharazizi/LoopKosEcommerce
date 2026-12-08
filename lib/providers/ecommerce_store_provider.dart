@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/theme.dart';
 import '../models/mock_data.dart';
 import '../models/models.dart';
@@ -17,7 +18,9 @@ class EcommerceStoreProvider extends ChangeNotifier {
   List<ReturnRequestModel> _returnRequests = [];
   bool _isSyncing = false;
 
-  // Theme mode (default: dark mode)
+  static const String _themePrefKey = 'loopkos_light_mode';
+
+  // Theme mode (default: dark mode for new visitors; persisted per device/browser)
   bool _isLightMode = false;
   bool _promoPopupShown = false;
   bool get isLightMode => _isLightMode;
@@ -33,6 +36,9 @@ class EcommerceStoreProvider extends ChangeNotifier {
     _isLightMode = value;
     AppColors.isLight = value;
     notifyListeners();
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setBool(_themePrefKey, value))
+        .catchError((_) => false);
   }
 
   void toggleThemeMode() => setLightMode(!_isLightMode);
@@ -66,7 +72,9 @@ class EcommerceStoreProvider extends ChangeNotifier {
     ),
   ];
 
-  EcommerceStoreProvider() {
+  EcommerceStoreProvider({bool initialLightMode = false}) {
+    _isLightMode = initialLightMode;
+    AppColors.isLight = initialLightMode;
     _seedFallbackData();
   }
 
