@@ -202,7 +202,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
   StatusBadge _buildStatusBadge(String status) {
     switch (status) {
       case 'payment_uploaded':
-        return const StatusBadge(
+        return StatusBadge(
           label: 'Menunggu Verifikasi',
           color: AppColors.primaryText,
           icon: Icons.upload_file_rounded,
@@ -364,14 +364,14 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                       method == 'ewallet_qris'
                                           ? 'Payment Gateway · QRIS / E-Wallet (Sandbox)'
                                           : 'Payment Gateway · Virtual Account (Sandbox)',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                         color: AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    const Text(
+                                    Text(
                                       'Simulasi Midtrans / Xendit Sandbox untuk pengujian transaksi E-Commerce (tanpa potong saldo asli).',
                                       style: TextStyle(
                                         color: AppColors.mutedForeground,
@@ -405,7 +405,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                                 ? 'QRIS Sandbox · GoPay / OVO / DANA / ShopeePay'
                                                 : 'VA Sandbox: $vaNumber',
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.textPrimary,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 14,
@@ -416,7 +416,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                             const SizedBox(height: 6),
                                             Text(
                                               'Ref Gateway: $gwRef',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: AppColors.priceGreen,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w700,
@@ -473,7 +473,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'COD — Bayar di Tempat (Sekampus)',
                                       style: TextStyle(
                                         fontSize: 18,
@@ -482,7 +482,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 6),
-                                    const Text(
+                                    Text(
                                       'Pesanan COD kamu sudah terkonfirmasi! Siapkan pembayaran tunai/QRIS saat serah terima barang dengan penjual.',
                                       style: TextStyle(
                                         color: AppColors.priceGreen,
@@ -510,7 +510,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                 );
                               }
 
-                              return const Column(
+                              return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
@@ -547,7 +547,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'INFORMASI REKENING',
                                   style: TextStyle(
                                     fontSize: 11,
@@ -560,7 +560,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                 if (bankAccount != null && bankAccount.isNotEmpty) ...[
                                   Text(
                                     bankName,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
@@ -584,7 +584,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                         Expanded(
                                           child: Text(
                                             bankAccount,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.textPrimary,
                                               fontSize: 17,
                                               fontWeight: FontWeight.w700,
@@ -614,7 +614,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                           style: IconButton.styleFrom(
                                             minimumSize: const Size(48, 48),
                                           ),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.copy_rounded,
                                             size: 20,
                                             color: AppColors.primaryText,
@@ -626,13 +626,13 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                   const SizedBox(height: 8),
                                   Text(
                                     'a.n. $sellerName',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 13,
                                     ),
                                   ),
                                 ] else
-                                  const Text(
+                                  Text(
                                     'Penjual belum mengatur rekening. Hubungi penjual via WhatsApp.',
                                     style: TextStyle(
                                       color: AppColors.mutedForeground,
@@ -648,7 +648,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 'Total Tagihan',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
@@ -658,7 +658,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                               ),
                               Text(
                                 AppConstants.formatRp((tx['totalPrice'] as num?) ?? 0),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.priceGreen,
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
@@ -698,7 +698,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          const Text(
+                          Text(
                             'Bukti Pembayaran',
                             style: TextStyle(
                               color: AppColors.textPrimary,
@@ -765,7 +765,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                                 errorBuilder: (_, _, _) => Container(
                                                   color: AppColors.surfaceElevated,
                                                   alignment: Alignment.center,
-                                                  child: const Icon(
+                                                  child: Icon(
                                                     Icons.broken_image_outlined,
                                                     color: AppColors.mutedForeground,
                                                   ),
@@ -813,7 +813,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                   clipBehavior: Clip.antiAlias,
                                   child: _proofBytes != null
                                       ? Image.memory(_proofBytes!, fit: BoxFit.cover)
-                                      : const Column(
+                                      : Column(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Icon(
@@ -872,7 +872,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'RINGKASAN PESANAN',
                       style: TextStyle(
                         color: AppColors.mutedForeground,
@@ -891,7 +891,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                             Expanded(
                               child: Text(
                                 (item['name'] ?? '').toString(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 14,
                                 ),
@@ -900,7 +900,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                             const SizedBox(width: 8),
                             Text(
                               AppConstants.formatRp((item['price'] as num?) ?? 0),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,

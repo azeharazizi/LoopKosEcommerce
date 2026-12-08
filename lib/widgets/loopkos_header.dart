@@ -184,7 +184,7 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
                     title!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -280,8 +280,8 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
         left: desktop ? 24 : (showBack ? 4 : 16),
         right: desktop ? 24 : 8,
       ),
-      decoration: const BoxDecoration(
-        color: Color(0xCC060E1D),
+      decoration: BoxDecoration(
+        color: AppColors.navBarBg,
         border: Border(bottom: BorderSide(color: AppColors.borderGlass)),
       ),
       child: desktop ? ResponsiveContainer(child: innerRow) : innerRow,

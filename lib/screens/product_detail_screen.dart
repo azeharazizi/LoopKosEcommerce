@@ -143,7 +143,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_outline_rounded,
                   color: AppColors.priceGreen,
                   size: 18,
@@ -174,7 +174,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         side: BorderSide(color: AppColors.border),
       ),
@@ -198,7 +198,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Hubungi Penjual',
                   style: TextStyle(
                     fontSize: 18,
@@ -231,7 +231,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             sellerName.isNotEmpty
                                 ? sellerName[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.primaryText,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -246,7 +246,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           children: [
                             Text(
                               sellerName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -256,7 +256,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 sellerCampus,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.primaryText,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -267,7 +267,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 location,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.mutedForeground,
                                   fontSize: 12,
                                 ),
@@ -299,7 +299,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(48, 48),
                             foregroundColor: AppColors.textPrimary,
-                            side: const BorderSide(color: AppColors.border),
+                            side: BorderSide(color: AppColors.border),
                           ),
                         ),
                       ),
@@ -339,7 +339,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.info_outline_rounded,
@@ -530,7 +530,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                             child: Text(
                               '${_imgIdx + 1}/${images.length}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -658,7 +658,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         const SizedBox(width: 6),
                         Text(
                           category.toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primaryText,
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -680,7 +680,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
               Text(
                 (product['name'] ?? '').toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -706,7 +706,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const SizedBox(width: 4),
                       Text(
                         '${product['rating'] ?? 4.5}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
@@ -714,7 +714,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const SizedBox(width: 4),
                       Text(
                         '(${product['reviews'] ?? 0} ulasan)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 13,
                         ),
@@ -724,7 +724,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.inventory_2_outlined,
                         size: 16,
                         color: AppColors.priceGreen,
@@ -732,7 +732,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const SizedBox(width: 5),
                       Text(
                         '${product['stock'] ?? 1} tersedia',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.priceGreen,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -747,7 +747,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 16,
                       color: AppColors.mutedForeground,
@@ -756,7 +756,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     Expanded(
                       child: Text(
                         location,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -779,7 +779,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'HARGA',
                       style: TextStyle(
                         color: AppColors.mutedForeground,
@@ -791,7 +791,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const SizedBox(height: 4),
                     Text(
                       AppConstants.formatRp((product['price'] as num?) ?? 0),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.priceGreen,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -808,7 +808,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Deskripsi',
                       style: TextStyle(
                         fontSize: 16,
@@ -819,7 +819,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const SizedBox(height: 8),
                     Text(
                       (product['description'] ?? '-').toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 14,
                         height: 1.55,
@@ -848,7 +848,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           sellerName.isNotEmpty
                               ? sellerName[0].toUpperCase()
                               : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primaryText,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -868,7 +868,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   sellerName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
@@ -877,7 +877,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               ),
                               if (product['sellerVerified'] == true) ...[
                                 const SizedBox(width: 6),
-                                const Icon(
+                                Icon(
                                   Icons.verified_rounded,
                                   size: 16,
                                   color: AppColors.primaryText,
@@ -889,7 +889,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             const SizedBox(height: 2),
                             Text(
                               location,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.mutedForeground,
                                 fontSize: 12,
                               ),
@@ -899,7 +899,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             const SizedBox(height: 4),
                             Text(
                               sellerCampus,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primaryText,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
@@ -1007,7 +1007,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       : 'ULASAN KOMUNITAS & PEMBELI',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.mutedForeground,
@@ -1015,7 +1015,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'Pengalaman transaksi sesama mahasiswa',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -1054,7 +1054,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     Expanded(
                                       child: Text(
                                         r.userName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: AppColors.textPrimary,
                                         ),
@@ -1071,7 +1071,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                         const SizedBox(width: 4),
                                         Text(
                                           '${r.rating}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textPrimary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
@@ -1084,7 +1084,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   r.comment,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 13,
                                     height: 1.45,
@@ -1093,7 +1093,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   r.date,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.mutedForeground,
                                     fontSize: 11,
                                   ),
@@ -1112,8 +1112,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         ),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xCC060E1D),
+          decoration: BoxDecoration(
+            color: AppColors.navBarBg,
             border: Border(top: BorderSide(color: AppColors.borderGlass)),
           ),
         child: SafeArea(
@@ -1130,7 +1130,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         color: AppColors.warning.withValues(alpha: 0.45),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.block_rounded,
@@ -1178,7 +1178,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 48),
                           foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 12,
@@ -1307,7 +1307,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Pilih Rating',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
@@ -1333,7 +1333,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               TextField(
                 controller: commentCtrl,
                 maxLines: 3,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
                   hintText: 'Bagikan pengalamanmu tentang barang & penjual...',
                 ),

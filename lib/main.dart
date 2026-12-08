@@ -22,7 +22,7 @@ import 'widgets/main_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
@@ -48,48 +48,54 @@ class LoopKosApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => EcommerceStoreProvider()),
       ],
-      child: MaterialApp(
-        title: 'LoopKos',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme(),
-        scrollBehavior: const MaterialScrollBehavior().copyWith(
-          dragDevices: {
-            PointerDeviceKind.touch,
-            PointerDeviceKind.mouse,
-            PointerDeviceKind.trackpad,
-            PointerDeviceKind.stylus,
-          },
-        ),
-        home: const AuthGate(),
-        onGenerateRoute: (settings) {
-          switch (settings.name) {
-            case '/home':
-              return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 0));
-            case '/bundle':
-              return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 1));
-            case '/product':
-              final id = settings.arguments?.toString() ?? '';
-              return MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: id));
-            case '/checkout':
-              return MaterialPageRoute(builder: (_) => const CheckoutScreen());
-            case '/payment':
-              final id = settings.arguments?.toString() ?? '';
-              return MaterialPageRoute(builder: (_) => PaymentDetailsScreen(transactionId: id));
-            case '/sell':
-              return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 2));
-            case '/transactions':
-              return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 3));
-            case '/profile':
-              return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 4));
-            case '/my-listings':
-              return MaterialPageRoute(builder: (_) => const MyListingsScreen());
-            case '/admin':
-              return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
-            case '/help':
-              return MaterialPageRoute(builder: (_) => const HelpLegalScreen());
-            default:
-              return MaterialPageRoute(builder: (_) => const AuthGate());
-          }
+      child: Builder(
+        builder: (context) {
+          final isLight = context.watch<EcommerceStoreProvider>().isLightMode;
+          AppColors.isLight = isLight;
+          return MaterialApp(
+            title: 'LoopKos',
+            debugShowCheckedModeBanner: false,
+            theme: isLight ? AppTheme.lightTheme() : AppTheme.darkTheme(),
+            scrollBehavior: const MaterialScrollBehavior().copyWith(
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.trackpad,
+                PointerDeviceKind.stylus,
+              },
+            ),
+            home: const AuthGate(),
+            onGenerateRoute: (settings) {
+              switch (settings.name) {
+                case '/home':
+                  return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 0));
+                case '/bundle':
+                  return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 1));
+                case '/product':
+                  final id = settings.arguments?.toString() ?? '';
+                  return MaterialPageRoute(builder: (_) => ProductDetailScreen(productId: id));
+                case '/checkout':
+                  return MaterialPageRoute(builder: (_) => const CheckoutScreen());
+                case '/payment':
+                  final id = settings.arguments?.toString() ?? '';
+                  return MaterialPageRoute(builder: (_) => PaymentDetailsScreen(transactionId: id));
+                case '/sell':
+                  return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 2));
+                case '/transactions':
+                  return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 3));
+                case '/profile':
+                  return MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 4));
+                case '/my-listings':
+                  return MaterialPageRoute(builder: (_) => const MyListingsScreen());
+                case '/admin':
+                  return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
+                case '/help':
+                  return MaterialPageRoute(builder: (_) => const HelpLegalScreen());
+                default:
+                  return MaterialPageRoute(builder: (_) => const AuthGate());
+              }
+            },
+          );
         },
       ),
     );

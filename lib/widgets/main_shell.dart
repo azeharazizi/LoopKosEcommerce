@@ -103,7 +103,7 @@ class MainShellState extends State<MainShell> {
         bottomNavigationBar: desktop
             ? null
             : Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(top: BorderSide(color: AppColors.borderGlass)),
                 ),
                 child: NavigationBar(

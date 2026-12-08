@@ -202,7 +202,7 @@ class _ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateM
             gradient: LinearGradient(
               begin: Alignment(-1.5 + 3.0 * t, -0.3),
               end: Alignment(-0.5 + 3.0 * t, 0.3),
-              colors: const [
+              colors: [
                 AppColors.card,
                 AppColors.surfaceElevated,
                 AppColors.card,
@@ -253,7 +253,7 @@ class EmptyStateView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -263,7 +263,7 @@ class EmptyStateView extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.mutedForeground,
                 height: 1.4,
@@ -319,7 +319,7 @@ class ErrorStateView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
                 height: 1.4,

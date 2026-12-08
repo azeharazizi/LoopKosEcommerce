@@ -268,7 +268,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'PEMBELIAN',
                 style: TextStyle(
                   color: AppColors.mutedForeground,
@@ -278,7 +278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Tinjau Pesanan',
                 style: TextStyle(
                   fontSize: 24,
@@ -287,7 +287,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
+              Text(
                 'Periksa kembali barang dan metode pengiriman kamu',
                 style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
               ),
@@ -297,7 +297,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   color: AppColors.warning.withValues(alpha: 0.14),
                   borderColor: AppColors.warning.withValues(alpha: 0.45),
                   padding: const EdgeInsets.all(14),
-                  child: const Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
@@ -321,7 +321,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              const Text(
+              Text(
                 'Ringkasan Pesanan',
                 style: TextStyle(
                   fontSize: 16,
@@ -383,7 +383,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     cart.items[idx].name,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
@@ -392,7 +392,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     cart.items[idx].sellerName,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.mutedForeground,
                                       fontSize: 12,
                                     ),
@@ -402,7 +402,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     AppConstants.formatRp(
                                       cart.items[idx].lineTotal,
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.priceGreen,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
@@ -425,7 +425,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         ),
                                         child: Text(
                                           '${cart.items[idx].quantity}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textPrimary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
@@ -469,7 +469,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Metode Pengiriman',
                 style: TextStyle(
                   fontSize: 16,
@@ -521,7 +521,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   }).toList(),
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Alamat Pengiriman',
                   style: TextStyle(
                     color: AppColors.textPrimary,
@@ -532,14 +532,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _addressCtrl,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     hintText: 'Contoh: Jl. Keputih Tegal No. 12, Sukolilo',
                   ),
                 ),
               ],
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Metode Pembayaran',
                 style: TextStyle(
                   fontSize: 16,
@@ -576,7 +576,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Icons.upload_file_rounded,
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Kode Voucher Promo',
                 style: TextStyle(
                   fontSize: 15,
@@ -591,7 +591,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: TextField(
                       controller: _voucherCtrl,
                       textCapitalization: TextCapitalization.characters,
-                      style: const TextStyle(color: AppColors.textPrimary),
+                      style: TextStyle(color: AppColors.textPrimary),
                       decoration: const InputDecoration(
                         hintText: 'Masukkan kode (mis. IGLOOP10)',
                       ),
@@ -654,7 +654,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Voucher ${_appliedVoucher!.code} aktif: hemat ${AppConstants.formatRp(voucherDiscount)}!',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.priceGreen,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -662,7 +662,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Catatan untuk Penjual (opsional)',
                 style: TextStyle(
                   fontSize: 15,
@@ -674,7 +674,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               TextField(
                 controller: _notesCtrl,
                 maxLines: 3,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
                   hintText: 'Tulis waktu pengambilan atau detail tambahan...',
                 ),
@@ -685,7 +685,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    Text(
                       'Rincian Harga',
                       style: TextStyle(
                         fontSize: 16,
@@ -699,14 +699,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       children: [
                         Text(
                           'Subtotal (${cart.totalQuantity} barang)',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 14,
                           ),
                         ),
                         Text(
                           AppConstants.formatRp(cart.totalPrice),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
@@ -722,7 +722,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           _deliveryMethod == 'courier'
                               ? 'Ongkir ($_courierName)'
                               : 'Ongkos Kirim',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 14,
                           ),
@@ -748,14 +748,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         children: [
                           Text(
                             'Diskon Voucher (${_appliedVoucher!.code})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.priceGreen,
                               fontSize: 14,
                             ),
                           ),
                           Text(
                             '-${AppConstants.formatRp(voucherDiscount)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.priceGreen,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
@@ -768,7 +768,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Total',
                           style: TextStyle(
                             color: AppColors.textPrimary,
@@ -778,7 +778,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         Text(
                           AppConstants.formatRp(total),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.priceGreen,
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -813,7 +813,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           Expanded(
                             child: Text(
                               'Penjual: ${primarySeller.sellerName}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
@@ -831,8 +831,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xCC060E1D),
+          decoration: BoxDecoration(
+            color: AppColors.navBarBg,
             border: Border(top: BorderSide(color: AppColors.borderGlass)),
           ),
         child: SafeArea(
@@ -846,7 +846,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Total Tagihan',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
@@ -856,7 +856,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       const SizedBox(height: 2),
                       Text(
                         AppConstants.formatRp(total),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.priceGreen,
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -952,7 +952,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -961,7 +961,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 12,
                   ),
@@ -1000,7 +1000,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -1009,7 +1009,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 12,
                     ),

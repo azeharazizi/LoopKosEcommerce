@@ -171,7 +171,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -257,7 +257,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.notifications_active_outlined,
                           color: AppColors.primaryText,
                           size: 22,
@@ -287,7 +287,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   const SizedBox(height: 16),
                 ],
 
-                const Text(
+                Text(
                   'Barang Terdaftar',
                   style: TextStyle(
                     fontSize: 16,
@@ -368,7 +368,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                     (p['name'] ?? '').toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
@@ -379,7 +379,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                     AppConstants.formatRp(
                                       (p['price'] as num?) ?? 0,
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.priceGreen,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
@@ -388,7 +388,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${p['condition'] ?? 'Baik'} · Stok: ${p['stock'] ?? 1}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.mutedForeground,
                                       fontSize: 12,
                                     ),
@@ -451,7 +451,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.mutedForeground,
             ),

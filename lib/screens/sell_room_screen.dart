@@ -128,7 +128,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   child: Align(
                     alignment: Alignment.centerLeft,
@@ -144,7 +144,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.camera_alt_outlined, color: AppColors.primaryBright),
-                  title: const Text('Ambil Foto (Kamera)', style: TextStyle(color: AppColors.textPrimary)),
+                  title: Text('Ambil Foto (Kamera)', style: TextStyle(color: AppColors.textPrimary)),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _pickImage(ImageSource.camera);
@@ -152,7 +152,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library_outlined, color: AppColors.primaryBright),
-                  title: const Text('Pilih dari Galeri', style: TextStyle(color: AppColors.textPrimary)),
+                  title: Text('Pilih dari Galeri', style: TextStyle(color: AppColors.textPrimary)),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _pickImagesFromGallery();
@@ -362,7 +362,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                       child: const Icon(Icons.check_circle_outline, color: Colors.white, size: 40),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
+                    Text(
                       'Berhasil Didaftarkan!',
                       style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
@@ -372,7 +372,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           ? 'Produk kamu sudah live! Pembeli bisa langsung menemukannya di LoopKos.'
                           : 'Bundle kamu sudah live! Pembeli bisa langsung menemukannya di LoopKos.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.mutedForeground),
+                      style: TextStyle(color: AppColors.mutedForeground),
                     ),
                     const SizedBox(height: 22),
                     SizedBox(
@@ -417,10 +417,10 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         },
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Daftarkan Barang Lagi', style: TextStyle(color: AppColors.textPrimary)),
+                        child: Text('Daftarkan Barang Lagi', style: TextStyle(color: AppColors.textPrimary)),
                       ),
                     ),
                   ],
@@ -460,12 +460,12 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_step == 1) ...[
-                      const Text(
+                      Text(
                         'Upload Foto Barang',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Foto yang jelas mempercepat penjualan (min. 1 foto)',
                         style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
                       ),
@@ -543,7 +543,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                     border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                                     color: Colors.white.withValues(alpha: 0.05),
                                   ),
-                                  child: const Column(
+                                  child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(Icons.add_a_photo_outlined, color: AppColors.mutedForeground, size: 24),
@@ -572,7 +572,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: AppColors.primaryBright.withValues(alpha: 0.25)),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(Icons.info_outline, size: 18, color: AppColors.primaryBright),
                               SizedBox(width: 8),
@@ -591,7 +591,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         ),
                       ],
                     ] else if (_step == 2) ...[
-                      const Text(
+                      Text(
                         'Detail Barang',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
@@ -622,7 +622,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         TextField(
                           controller: _nameCtrl,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Nama Barang *',
                             hintText: 'Contoh: Kursi Belajar Ergonomis',
@@ -637,7 +637,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                 controller: _priceCtrl,
                                 onChanged: (_) => setState(() {}),
                                 keyboardType: TextInputType.number,
-                                style: const TextStyle(color: AppColors.textPrimary),
+                                style: TextStyle(color: AppColors.textPrimary),
                                 decoration: const InputDecoration(
                                   labelText: 'Harga (Rp) *',
                                   hintText: '250000',
@@ -650,7 +650,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                               child: TextField(
                                 controller: _stockCtrl,
                                 keyboardType: TextInputType.number,
-                                style: const TextStyle(color: AppColors.textPrimary),
+                                style: TextStyle(color: AppColors.textPrimary),
                                 decoration: const InputDecoration(
                                   labelText: 'Stok',
                                   hintText: '1',
@@ -665,7 +665,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           initialValue: _category.isEmpty ? null : _category,
                           isExpanded: true,
                           dropdownColor: AppColors.card,
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Kategori *',
                             isDense: true,
@@ -684,7 +684,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                     child: Text(
                                       name,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: AppColors.textPrimary),
+                                      style: TextStyle(color: AppColors.textPrimary),
                                     ),
                                   ),
                                 ],
@@ -698,7 +698,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           initialValue: _condition,
                           isExpanded: true,
                           dropdownColor: AppColors.card,
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Kondisi *',
                             isDense: true,
@@ -706,7 +706,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           items: AppConstants.conditions.map((c) {
                             return DropdownMenuItem<String>(
                               value: c,
-                              child: Text(c, style: const TextStyle(color: AppColors.textPrimary)),
+                              child: Text(c, style: TextStyle(color: AppColors.textPrimary)),
                             );
                           }).toList(),
                           onChanged: (v) => setState(() => _condition = v ?? 'Baik'),
@@ -715,7 +715,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         TextField(
                           controller: _descCtrl,
                           maxLines: 3,
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Deskripsi',
                             hintText: 'Jelaskan kondisi barang...',
@@ -725,7 +725,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         TextField(
                           controller: _bundleNameCtrl,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Nama Bundle *',
                             hintText: 'Contoh: Set Kos Siap Huni',
@@ -736,7 +736,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Daftar Barang *',
                                 style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
@@ -764,7 +764,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                             controller: item.priceCtrl,
                             onChanged: (_) => setState(() {}),
                             keyboardType: TextInputType.number,
-                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                             decoration: const InputDecoration(
                               labelText: 'Harga (Rp) *',
                               hintText: 'Harga (Rp)',
@@ -777,7 +777,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                             initialValue: item.category.isEmpty ? null : item.category,
                             isExpanded: true,
                             dropdownColor: AppColors.card,
-                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                             decoration: const InputDecoration(
                               labelText: 'Kategori *',
                               hintText: 'Pilih kategori',
@@ -798,7 +798,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                       child: Text(
                                         name,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                                        style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                                       ),
                                     ),
                                   ],
@@ -822,7 +822,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                       Expanded(
                                         child: Text(
                                           'Barang ${idx + 1}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textPrimary,
                                             fontWeight: FontWeight.w600,
                                             fontSize: 13,
@@ -845,7 +845,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                     key: ValueKey('bundle_item_name_$idx'),
                                     controller: item.nameCtrl,
                                     onChanged: (_) => setState(() {}),
-                                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                                    style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                                     decoration: const InputDecoration(
                                       labelText: 'Nama Barang *',
                                       hintText: 'Nama barang',
@@ -885,7 +885,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           controller: _bundleDiscountCtrl,
                           onChanged: (_) => setState(() {}),
                           keyboardType: TextInputType.number,
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             labelText: 'Diskon Bundle (Rp)',
                             hintText: 'Contoh: 50000',
@@ -908,7 +908,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Row(
+                                    Row(
                                       children: [
                                         Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.primaryBright),
                                         SizedBox(width: 8),
@@ -925,7 +925,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                                     const SizedBox(height: 6),
                                     Text(
                                       'Total Nilai Item: ${AppConstants.formatRp(_bundleTotalPrice)}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.textPrimary,
@@ -978,7 +978,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                               Expanded(
                                 child: Text(
                                   'Lengkapi ${_getMissingStep2Fields().join(", ")} sebelum lanjut.',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                                  style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
                                 ),
                               ),
                             ],
@@ -986,14 +986,14 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         ),
                       ],
                     ] else ...[
-                      const Text(
+                      Text(
                         'Lokasi & Jadwal',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _locationCtrl,
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: AppColors.textPrimary),
                         decoration: const InputDecoration(
                           labelText: 'Lokasi / Alamat Kost',
                           hintText: 'Kost Mahasiswa, Depok',
@@ -1005,7 +1005,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                           foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         onPressed: () async {
@@ -1017,13 +1017,13 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                             builder: (context, child) {
                               return Theme(
                                 data: Theme.of(context).copyWith(
-                                  colorScheme: const ColorScheme.dark(
+                                  colorScheme: ColorScheme.dark(
                                     primary: AppColors.primaryBright,
                                     onPrimary: Colors.white,
                                     surface: AppColors.card,
                                     onSurface: AppColors.textPrimary,
                                   ),
-                                  dialogTheme: const DialogThemeData(
+                                  dialogTheme: DialogThemeData(
                                     backgroundColor: AppColors.card,
                                   ),
                                 ),
@@ -1040,14 +1040,14 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                           _pickupDate == null
                               ? 'Pilih Tanggal Pengambilan'
                               : 'Tanggal: ${_pickupDate!.day}/${_pickupDate!.month}/${_pickupDate!.year}',
-                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+                          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w500),
                         ),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _notesCtrl,
                         maxLines: 3,
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: AppColors.textPrimary),
                         decoration: const InputDecoration(
                           labelText: 'Catatan Tambahan',
                           hintText: 'Bisa COD area kampus...',
@@ -1061,11 +1061,11 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         if (_step > 1) ...[
                           OutlinedButton.icon(
                             onPressed: () => setState(() => _step--),
-                            icon: const Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.textPrimary),
-                            label: const Text('Kembali', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                            icon: Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.textPrimary),
+                            label: Text('Kembali', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(100, 48),
-                              side: const BorderSide(color: AppColors.border),
+                              side: BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
@@ -1208,7 +1208,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                   ),
                   Text(
                     desc,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 10,
                     ),

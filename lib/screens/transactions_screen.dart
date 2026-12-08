@@ -180,13 +180,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           children: [
             TextField(
               controller: courierCtrl,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(labelText: 'Nama Kurir'),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: resiCtrl,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(labelText: 'Nomor Resi'),
             ),
           ],
@@ -241,7 +241,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Pilih Alasan Retur',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
@@ -260,7 +260,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               TextField(
                 controller: notesCtrl,
                 maxLines: 3,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
                   hintText: 'Jelaskan detail kendala barang...',
                 ),
@@ -339,7 +339,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               TextField(
                 controller: commentCtrl,
                 maxLines: 3,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
                   hintText: 'Tulis ulasan jujur tentang barang & pengiriman...',
                 ),
@@ -430,7 +430,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -465,7 +465,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: _load,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh_rounded,
                         size: 18,
                         color: AppColors.textPrimary,
@@ -653,7 +653,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       ),
                       child: Text(
                         '$badge',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -707,7 +707,7 @@ class _TxCard extends StatelessWidget {
           icon: Icons.schedule_rounded,
         );
       case 'payment_uploaded':
-        return const StatusBadge(
+        return StatusBadge(
           label: 'Bukti Dikirim',
           color: AppColors.primaryText,
           icon: Icons.upload_file_rounded,
@@ -719,7 +719,7 @@ class _TxCard extends StatelessWidget {
           icon: Icons.verified_outlined,
         );
       case 'shipped':
-        return const StatusBadge(
+        return StatusBadge(
           label: 'Sedang Dikirim',
           color: AppColors.primaryText,
           icon: Icons.local_shipping_outlined,
@@ -756,7 +756,7 @@ class _TxCard extends StatelessWidget {
           backgroundColor: AppColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: AppColors.border),
           ),
           insetPadding: const EdgeInsets.all(16),
           child: SingleChildScrollView(
@@ -768,7 +768,7 @@ class _TxCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Bukti Transfer',
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -786,7 +786,7 @@ class _TxCard extends StatelessWidget {
                       style: IconButton.styleFrom(
                         minimumSize: const Size(48, 48),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -819,7 +819,7 @@ class _TxCard extends StatelessWidget {
                         },
                         errorBuilder: (_, _, _) => SizedBox(
                           height: math.min(200.0, maxImgHeight),
-                          child: const Center(
+                          child: Center(
                             child: Padding(
                               padding: EdgeInsets.all(16),
                               child: Column(
@@ -918,7 +918,7 @@ class _TxCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceElevated,
                 border: Border(bottom: BorderSide(color: AppColors.border)),
               ),
@@ -930,7 +930,7 @@ class _TxCard extends StatelessWidget {
                       txId,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -956,7 +956,7 @@ class _TxCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               (item['name'] ?? '').toString(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 13,
                               ),
@@ -965,7 +965,7 @@ class _TxCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             AppConstants.formatRp((item['price'] as num?) ?? 0),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
@@ -978,7 +978,7 @@ class _TxCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Total',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
@@ -987,7 +987,7 @@ class _TxCard extends StatelessWidget {
                       ),
                       Text(
                         AppConstants.formatRp(total),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.priceGreen,
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -1011,7 +1011,7 @@ class _TxCard extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.local_shipping_outlined,
                             size: 18,
                             color: AppColors.primaryText,
@@ -1023,14 +1023,14 @@ class _TxCard extends StatelessWidget {
                               children: [
                                 Text(
                                   (tx['courierName'] ?? 'Kurir').toString(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.mutedForeground,
                                     fontSize: 11,
                                   ),
                                 ),
                                 Text(
                                   'Resi: ${tx['trackingNumber']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
@@ -1053,7 +1053,7 @@ class _TxCard extends StatelessWidget {
                               );
                             },
                             tooltip: 'Salin nomor resi',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.copy_rounded,
                               size: 18,
                               color: AppColors.primaryText,
@@ -1314,7 +1314,7 @@ class _RejectPaymentDialogState extends State<_RejectPaymentDialog> {
       title: const Text('Tolak Pembayaran'),
       content: TextField(
         controller: _ctrl,
-        style: const TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: AppColors.textPrimary),
         decoration: const InputDecoration(
           hintText: 'Alasan penolakan (opsional)',
         ),

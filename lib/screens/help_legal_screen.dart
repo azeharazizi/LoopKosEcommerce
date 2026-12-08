@@ -49,12 +49,14 @@ class HelpLegalScreen extends StatelessWidget {
             children: [
               // Customer Support Card
               AppCard(
-                color: const Color(0xFF0E1B33),
+                color: AppColors.isLight
+                    ? const Color(0xFFEFF6FF)
+                    : const Color(0xFF0E1B33),
                 borderColor: AppColors.primaryBright.withValues(alpha: 0.45),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.support_agent_rounded,
@@ -73,7 +75,7 @@ class HelpLegalScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Butuh bantuan soal pesanan, pembayaran, atau retur? Tim CS kami siap membantu mahasiswa setiap hari pukul 08.00–21.00 WIB.',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -111,7 +113,7 @@ class HelpLegalScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
               // FAQ Section
-              const Text(
+              Text(
                 'PERTANYAAN UMUM (FAQ)',
                 style: TextStyle(
                   color: AppColors.mutedForeground,
@@ -135,7 +137,7 @@ class HelpLegalScreen extends StatelessWidget {
                           collapsedIconColor: AppColors.mutedForeground,
                           title: Text(
                             _faqs[i].q,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -146,7 +148,7 @@ class HelpLegalScreen extends StatelessWidget {
                           children: [
                             Text(
                               _faqs[i].a,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
                                 height: 1.5,
@@ -162,7 +164,7 @@ class HelpLegalScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
               // Legal & Policies (UU PDP, Return Policy, T&C)
-              const Text(
+              Text(
                 'KEAMANAN & LEGALITAS PLATFORM',
                 style: TextStyle(
                   color: AppColors.mutedForeground,
@@ -226,7 +228,7 @@ class HelpLegalScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
@@ -238,7 +240,7 @@ class HelpLegalScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             body,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               height: 1.5,

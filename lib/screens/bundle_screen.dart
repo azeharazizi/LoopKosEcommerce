@@ -120,7 +120,7 @@ class _BundleScreenState extends State<BundleScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_outline_rounded,
                   color: AppColors.priceGreen,
                   size: 18,
@@ -223,7 +223,7 @@ class _BundleHeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -248,14 +248,14 @@ class _BundleHeroBanner extends StatelessWidget {
                 color: AppColors.primaryText.withValues(alpha: 0.35),
               ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.layers_outlined,
               color: AppColors.primaryText,
               size: 22,
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -407,7 +407,7 @@ class _BundleCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.person_outline_rounded,
                             size: 14,
                             color: AppColors.primaryText,
@@ -415,7 +415,7 @@ class _BundleCard extends StatelessWidget {
                           const SizedBox(width: 5),
                           Text(
                             sellerName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -436,7 +436,7 @@ class _BundleCard extends StatelessWidget {
               children: [
                 Text(
                   (bundle['name'] ?? '').toString(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -446,7 +446,7 @@ class _BundleCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 14,
                         color: AppColors.mutedForeground,
@@ -455,7 +455,7 @@ class _BundleCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           location,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.mutedForeground,
                           ),
@@ -471,7 +471,7 @@ class _BundleCard extends StatelessWidget {
                   children: [
                     Text(
                       AppConstants.formatRp(finalPrice),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: AppColors.priceGreen,
@@ -481,7 +481,7 @@ class _BundleCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         AppConstants.formatRp(total),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.mutedForeground,
                           decoration: TextDecoration.lineThrough,
@@ -493,7 +493,7 @@ class _BundleCard extends StatelessWidget {
                 const Divider(height: 16),
                 Text(
                   '${items.length} BARANG TERMASUK',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: AppColors.mutedForeground,
@@ -529,7 +529,7 @@ class _BundleCard extends StatelessWidget {
                             (item['name'] ?? '').toString(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -539,7 +539,7 @@ class _BundleCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           AppConstants.formatRp((item['price'] as num?) ?? 0),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 12,
                           ),
@@ -637,7 +637,7 @@ class _BundlePlaceholderIcon extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.layers_outlined,
           size: 32,
           color: AppColors.primaryText,
@@ -659,7 +659,7 @@ class _BundleGraduateInfoCard extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -670,7 +670,7 @@ class _BundleGraduateInfoCard extends StatelessWidget {
               ),
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -693,7 +693,7 @@ class _BundleGraduateInfoCard extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
             child: Column(
               children: [
@@ -759,7 +759,7 @@ class _InfoTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -768,7 +768,7 @@ class _InfoTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   desc,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 12,
                   ),

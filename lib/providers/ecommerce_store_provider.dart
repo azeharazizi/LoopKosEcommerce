@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../core/theme.dart';
 import '../models/mock_data.dart';
 import '../models/models.dart';
 
@@ -13,6 +14,19 @@ class EcommerceStoreProvider extends ChangeNotifier {
   final Map<String, Map<String, dynamic>> _txMetaById = {};
   final List<Map<String, dynamic>> _localTransactions = [];
   final List<ReturnRequestModel> _returnRequests = [];
+
+  // Theme mode (default: dark mode)
+  bool _isLightMode = false;
+  bool get isLightMode => _isLightMode;
+
+  void setLightMode(bool value) {
+    if (_isLightMode == value) return;
+    _isLightMode = value;
+    AppColors.isLight = value;
+    notifyListeners();
+  }
+
+  void toggleThemeMode() => setLightMode(!_isLightMode);
 
   // Analytics counters (seeded with realistic pilot baseline + live increments)
   int _pageViews = 148;

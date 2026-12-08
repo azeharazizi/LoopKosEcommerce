@@ -96,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text.rich(
+                      Text.rich(
                         TextSpan(
                           style: TextStyle(
                             fontSize: 28,
@@ -117,7 +117,7 @@ class _SplashScreenState extends State<SplashScreen>
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 28),
-                      const SizedBox(
+                      SizedBox(
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
@@ -129,7 +129,7 @@ class _SplashScreenState extends State<SplashScreen>
                       Text(
                         widget.statusText,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,

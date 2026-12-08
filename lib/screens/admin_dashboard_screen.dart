@@ -42,13 +42,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           children: [
             TextField(
               controller: courierCtrl,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(labelText: 'Kurir'),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: resiCtrl,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(labelText: 'Nomor Resi'),
             ),
           ],
@@ -93,7 +93,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         content: SingleChildScrollView(
           child: SelectableText(
             csv,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontFamily: 'monospace',
@@ -147,7 +147,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 color: AppColors.warning.withValues(alpha: 0.12),
                 borderColor: AppColors.warning.withValues(alpha: 0.40),
                 padding: const EdgeInsets.all(14),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.admin_panel_settings_rounded,
@@ -288,7 +288,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(Icons.eco_outlined, color: AppColors.priceGreen, size: 20),
                   SizedBox(width: 8),
@@ -309,7 +309,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Sampah Dicegah',
                           style: TextStyle(
                             color: AppColors.mutedForeground,
@@ -318,7 +318,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         Text(
                           '${store.totalWasteSavedKg.toStringAsFixed(1)} kg',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.priceGreen,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -331,7 +331,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Emisi CO₂ Dihemat',
                           style: TextStyle(
                             color: AppColors.mutedForeground,
@@ -340,7 +340,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         Text(
                           '${store.totalCo2SavedKg.toStringAsFixed(1)} kg',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.priceGreen,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -389,7 +389,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -413,7 +413,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
             ),
@@ -448,7 +448,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   children: [
                     Text(
                       (tx['id'] ?? '').toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -467,7 +467,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Pembeli: ${tx['buyerName'] ?? 'Mahasiswa'} · Penjual: ${tx['sellerName'] ?? '-'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -475,7 +475,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Total: ${AppConstants.formatRp((tx['totalPrice'] as num?) ?? 0)} · Metode: ${tx['paymentMethod'] ?? 'manual'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.priceGreen,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -485,7 +485,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Kurir: ${tx['courierName'] ?? '-'} · Resi: $resi',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.primaryText,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -568,7 +568,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         (p['name'] ?? '').toString(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -578,7 +578,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         '${AppConstants.formatRp((p['price'] as num?) ?? 0)} · ${p['sellerCampus'] ?? ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 12,
                         ),
@@ -637,7 +637,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   children: [
                     Text(
                       '${r.id} · ${r.transactionId}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -656,7 +656,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${r.itemSummary} (${r.buyerName})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -665,7 +665,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Alasan: ${r.reason}\nCatatan: ${r.notes}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.4,

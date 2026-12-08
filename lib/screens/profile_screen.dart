@@ -123,7 +123,7 @@ class ProfileScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(color: AppColors.border),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.person_outline_rounded,
                             size: 34,
                             color: AppColors.primaryText,
@@ -141,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                                       user?.name ?? 'Pengguna',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textPrimary,
                                         fontSize: 20,
                                         fontWeight: FontWeight.bold,
@@ -163,7 +163,7 @@ class ProfileScreen extends StatelessWidget {
                                 user?.campus.isNotEmpty == true
                                     ? user!.campus
                                     : 'Kampus belum diatur',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 13,
                                 ),
@@ -171,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 user?.email ?? '—',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.mutedForeground,
                                   fontSize: 12,
                                 ),
@@ -201,7 +201,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Aktivitas Kamu',
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -234,7 +234,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.eco_outlined,
@@ -255,7 +255,7 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       '~3,2 kg sampah & ~1,8 kg CO₂ per barang yang digunakan kembali',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -278,7 +278,7 @@ class ProfileScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Sampah Dicegah',
                                   style: TextStyle(
                                     color: AppColors.mutedForeground,
@@ -288,7 +288,7 @@ class ProfileScreen extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   wasteReduced > 0 ? '$wasteReduced kg' : '0 kg',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.priceGreen,
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -313,7 +313,7 @@ class ProfileScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'CO₂ Dihemat',
                                   style: TextStyle(
                                     color: AppColors.mutedForeground,
@@ -323,7 +323,7 @@ class ProfileScreen extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   co2Saved > 0 ? '$co2Saved kg' : '0 kg',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.priceGreen,
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -350,7 +350,7 @@ class ProfileScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Rekening Pembayaran',
                           style: TextStyle(
                             color: AppColors.textPrimary,
@@ -376,7 +376,7 @@ class ProfileScreen extends StatelessWidget {
                         user!.bankAccount!.isNotEmpty) ...[
                       Text(
                         user.bankName ?? '—',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
@@ -384,14 +384,14 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         user.bankAccount!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 16,
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ] else
-                      const Text(
+                      Text(
                         'Belum ada rekening. Tambahkan agar pembeli bisa transfer.',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
@@ -410,25 +410,25 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       minTileHeight: 56,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.shopping_bag_outlined,
                         color: AppColors.primaryText,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Jual Barang',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Daftarkan barang atau bundle kamu',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 12,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.mutedForeground,
                       ),
@@ -437,25 +437,25 @@ class ProfileScreen extends StatelessWidget {
                     const Divider(height: 1),
                     ListTile(
                       minTileHeight: 56,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.storefront_outlined,
                         color: AppColors.priceGreen,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Toko Saya',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Kelola listing dan verifikasi pesanan',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 12,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.mutedForeground,
                       ),
@@ -469,21 +469,21 @@ class ProfileScreen extends StatelessWidget {
                         Icons.admin_panel_settings_outlined,
                         color: AppColors.warning,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Panel Admin & Analitik',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Kelola produk, stok, resi, retur, & laporan penjualan',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 12,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.mutedForeground,
                       ),
@@ -492,29 +492,70 @@ class ProfileScreen extends StatelessWidget {
                     const Divider(height: 1),
                     ListTile(
                       minTileHeight: 56,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.help_outline_rounded,
                         color: AppColors.primaryText,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Bantuan, FAQ & Legal',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'FAQ, Kebijakan Retur, UU PDP, & CS WhatsApp',
                         style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 12,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.mutedForeground,
                       ),
                       onTap: () => Navigator.of(context).pushNamed('/help'),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final store = watchStoreOrNull(context);
+                        if (store == null) return const SizedBox.shrink();
+                        final isLight = store.isLightMode;
+                        return Column(
+                          children: [
+                            const Divider(height: 1),
+                            SwitchListTile(
+                              secondary: Icon(
+                                isLight
+                                    ? Icons.light_mode_rounded
+                                    : Icons.dark_mode_rounded,
+                                color: isLight
+                                    ? AppColors.warning
+                                    : AppColors.primaryText,
+                              ),
+                              title: Text(
+                                'Mode Tampilan',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(
+                                isLight
+                                    ? 'Mode Terang aktif (ketuk untuk Mode Gelap)'
+                                    : 'Mode Gelap aktif (ketuk untuk Mode Terang)',
+                                style: TextStyle(
+                                  color: AppColors.mutedForeground,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              value: isLight,
+                              activeThumbColor: AppColors.primary,
+                              onChanged: (v) => store.setLightMode(v),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -543,7 +584,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Center(
+              Center(
                 child: Text(
                   'LoopKos v1.0.0 · Ekonomi Sirkular untuk Mahasiswa',
                   style: TextStyle(
@@ -576,7 +617,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.mutedForeground,
               fontSize: 12,
             ),
@@ -662,7 +703,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Edit Profil',
                 style: TextStyle(
                   fontSize: 20,
@@ -673,7 +714,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               const SizedBox(height: 16),
               TextField(
                 controller: _nameCtrl,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(labelText: 'Nama Lengkap'),
               ),
               const SizedBox(height: 12),
@@ -682,7 +723,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     AppConstants.campusOptions.contains(_campus) ? _campus : null,
                 isExpanded: true,
                 dropdownColor: AppColors.card,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(labelText: 'Universitas'),
                 items: AppConstants.campusOptions
                     .map(
@@ -698,13 +739,13 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               TextField(
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.phone,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
                   labelText: 'No. Telepon (opsional)',
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'REKENING PEMBAYARAN',
                 style: TextStyle(
                   fontSize: 11,
@@ -719,7 +760,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     AppConstants.bankOptions.contains(_bankName) ? _bankName : null,
                 isExpanded: true,
                 dropdownColor: AppColors.card,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(labelText: 'Nama Bank'),
                 items: AppConstants.bankOptions
                     .map(
@@ -735,7 +776,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               TextField(
                 controller: _bankAccCtrl,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(labelText: 'Nomor Rekening'),
               ),
               const SizedBox(height: 20),

@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         side: BorderSide(color: AppColors.border),
       ),
@@ -167,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -180,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
               for (final p in paragraphs) ...[
                 Text(
                   p,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                     height: 1.5,
@@ -228,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 20),
                     Text(
                       _isLogin ? 'Selamat Datang Kembali' : 'Buat Akun LoopKos',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -240,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       _isLogin
                           ? 'Masuk untuk lanjut belanja & jual barang kos'
                           : 'Daftar gratis untuk jual-beli barang kos di kampusmu',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.mutedForeground,
                         height: 1.4,
@@ -310,8 +310,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextFormField(
                                 controller: _nameCtrl,
                                 textInputAction: TextInputAction.next,
-                                style: const TextStyle(color: AppColors.textPrimary),
-                                decoration: const InputDecoration(
+                                style: TextStyle(color: AppColors.textPrimary),
+                                decoration: InputDecoration(
                                   hintText: 'Nama lengkap kamu',
                                   prefixIcon: Icon(
                                     Icons.person_outline_rounded,
@@ -334,8 +334,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               controller: _emailCtrl,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
-                              style: const TextStyle(color: AppColors.textPrimary),
-                              decoration: const InputDecoration(
+                              style: TextStyle(color: AppColors.textPrimary),
+                              decoration: InputDecoration(
                                 hintText: 'email@kamu.com',
                                 prefixIcon: Icon(
                                   Icons.email_outlined,
@@ -360,7 +360,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 children: [
                                   _label('Kampus'),
                                   const SizedBox(width: 6),
-                                  const Text(
+                                  Text(
                                     '(opsional)',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -374,11 +374,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 initialValue: _campus.isEmpty ? null : _campus,
                                 dropdownColor: AppColors.card,
                                 isExpanded: true,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 15,
                                 ),
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   prefixIcon: Icon(
                                     Icons.school_outlined,
                                     color: AppColors.mutedForeground,
@@ -405,7 +405,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 children: [
                                   _label('No. Telepon'),
                                   const SizedBox(width: 6),
-                                  const Text(
+                                  Text(
                                     '(opsional)',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -419,8 +419,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _phoneCtrl,
                                 keyboardType: TextInputType.phone,
                                 textInputAction: TextInputAction.next,
-                                style: const TextStyle(color: AppColors.textPrimary),
-                                decoration: const InputDecoration(
+                                style: TextStyle(color: AppColors.textPrimary),
+                                decoration: InputDecoration(
                                   hintText: '08xx-xxxx-xxxx',
                                   prefixIcon: Icon(
                                     Icons.phone_outlined,
@@ -440,10 +440,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               onFieldSubmitted: (_) {
                                 if (!_isSubmitting) _submit();
                               },
-                              style: const TextStyle(color: AppColors.textPrimary),
+                              style: TextStyle(color: AppColors.textPrimary),
                               decoration: InputDecoration(
                                 hintText: 'Minimal 8 karakter',
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.lock_outline_rounded,
                                   color: AppColors.mutedForeground,
                                   size: 20,
@@ -546,7 +546,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             'Dengan melanjutkan, kamu menyetujui ',
                             style: TextStyle(
                               fontSize: 12,
@@ -568,7 +568,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                          const Text(
+                          Text(
                             '&',
                             style: TextStyle(
                               fontSize: 12,
@@ -633,7 +633,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _label(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13,
         fontWeight: FontWeight.w600,

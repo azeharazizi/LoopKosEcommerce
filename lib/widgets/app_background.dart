@@ -37,7 +37,7 @@ class AppBackground extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const ColoredBox(color: AppColors.background),
+                  ColoredBox(color: AppColors.background),
                   Image.asset(
                     'assets/images/app_bg.png',
                     fit: BoxFit.cover,
@@ -51,11 +51,17 @@ class AppBackground extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           stops: const [0.0, 0.45, 1.0],
-                          colors: [
-                            const Color(0xFF070B14).withValues(alpha: 0.86),
-                            const Color(0xFF0B1120).withValues(alpha: 0.90),
-                            const Color(0xFF060911).withValues(alpha: 0.94),
-                          ],
+                          colors: AppColors.isLight
+                              ? [
+                                  const Color(0xFFF8FAFC).withValues(alpha: 0.94),
+                                  const Color(0xFFF1F5F9).withValues(alpha: 0.96),
+                                  const Color(0xFFE2E8F0).withValues(alpha: 0.97),
+                                ]
+                              : [
+                                  const Color(0xFF070B14).withValues(alpha: 0.86),
+                                  const Color(0xFF0B1120).withValues(alpha: 0.90),
+                                  const Color(0xFF060911).withValues(alpha: 0.94),
+                                ],
                         ),
                       ),
                     ),

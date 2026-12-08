@@ -217,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
@@ -241,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 6,
-                                  children: const [
+                                  children: [
                                     _ImpactChip(
                                       icon: Icons.eco_outlined,
                                       label: '10k+ Barang Terselamatkan',
@@ -260,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 12),
-                                const Text(
+                                Text(
                                   'Marketplace Preloved Mahasiswa #1',
                                   style: TextStyle(
                                     fontSize: 26,
@@ -270,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
+                                Text(
                                   'Hemat hingga 60% untuk perlengkapan kos layak pakai sekampus. Gunakan kode voucher IGLOOP10 atau MABA2026 saat checkout!',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -317,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 16),
                   ] else ...[
                     // Compact top greeting & impact strip (Mobile)
-                    const Text(
+                    Text(
                       'Marketplace Preloved Mahasiswa',
                       style: TextStyle(
                         fontSize: 18,
@@ -326,11 +326,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,
-                      children: const [
+                      children: [
                         _ImpactChip(
                           icon: Icons.eco_outlined,
                           label: '10k+ Barang Terselamatkan',
@@ -359,12 +359,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: TextField(
                           controller: _searchCtrl,
                           textInputAction: TextInputAction.search,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
                           ),
                           onSubmitted: _applySearch,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: 'Cari barang kos kamu...',
                             hintStyle: TextStyle(color: AppColors.mutedForeground),
                             prefixIcon: Icon(
@@ -391,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             minWidth: 48,
                             minHeight: 48,
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
                             color: AppColors.mutedForeground,
                             size: 20,
@@ -435,14 +435,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.primary.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.grid_view_rounded,
                                 size: 18,
                                 color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -489,14 +489,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.success.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.layers_outlined,
                                 size: 18,
                                 color: AppColors.priceGreen,
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -546,7 +546,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 : 'Produk Tersedia',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 18,
                               color: AppColors.textPrimary,
@@ -557,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _isLoading
                                 ? 'Memuat katalog...'
                                 : '${visibleProducts.length} barang ditemukan',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.mutedForeground,
                               fontSize: 13,
                             ),
@@ -591,7 +591,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 : AppColors.border,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -684,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     !_isLoading &&
                     !hasActiveFilter &&
                     recommendations.isNotEmpty) ...[
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.auto_awesome_rounded,
@@ -738,7 +738,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         (rec['name'] ?? '').toString(),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13,
@@ -752,7 +752,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       .toString(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.mutedForeground,
                                     fontSize: 11,
                                   ),
@@ -764,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       AppConstants.formatRp(
                                         (rec['price'] as num?) ?? 0,
                                       ),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.priceGreen,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -781,7 +781,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         const SizedBox(width: 2),
                                         Text(
                                           '${rec['rating'] ?? 4.8}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -853,7 +853,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Tokopedia / Shopee Style E-Commerce Footer (Desktop & Live Store)
                 if (store != null) ...[
                   const SizedBox(height: 28),
-                  const Divider(color: AppColors.border),
+                  Divider(color: AppColors.border),
                   const SizedBox(height: 16),
                   AppCard(
                     padding: const EdgeInsets.all(20),
@@ -867,7 +867,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 320),
-                              child: const Column(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
@@ -921,7 +921,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        const Text(
+                        Text(
                           '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Kurir: LoopKos Express, J&T, GoSend',
                           style: TextStyle(
                             color: AppColors.mutedForeground,
@@ -1020,7 +1020,7 @@ class _ImpactChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -1132,7 +1132,7 @@ class _ProductGridCard extends StatelessWidget {
         SnackBar(
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_outline_rounded,
                 color: AppColors.priceGreen,
                 size: 18,
@@ -1167,7 +1167,7 @@ class _ProductGridCard extends StatelessWidget {
       color: AppColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1229,7 +1229,7 @@ class _ProductGridCard extends StatelessWidget {
                         ),
                         child: Text(
                           condition,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primaryText,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -1277,7 +1277,7 @@ class _ProductGridCard extends StatelessWidget {
                     (product['name'] ?? '').toString(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                       color: AppColors.textPrimary,
@@ -1288,7 +1288,7 @@ class _ProductGridCard extends StatelessWidget {
                     sellerLine,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.mutedForeground,
                     ),
@@ -1301,7 +1301,7 @@ class _ProductGridCard extends StatelessWidget {
                           AppConstants.formatRp(price),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                             color: AppColors.priceGreen,
