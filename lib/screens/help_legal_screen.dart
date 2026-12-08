@@ -49,7 +49,7 @@ class HelpLegalScreen extends StatelessWidget {
             children: [
               // Customer Support Card
               AppCard(
-                color: AppColors.primary.withValues(alpha: 0.14),
+                color: const Color(0xFF0E1B33),
                 borderColor: AppColors.primaryBright.withValues(alpha: 0.45),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

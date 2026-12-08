@@ -45,13 +45,13 @@ class AppBackground extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                     stops: const [0.0, 0.45, 1.0],
                     colors: [
-                      const Color(0xFF040D1C).withValues(alpha: 0.42),
-                      const Color(0xFF050C1A).withValues(alpha: 0.22),
-                      const Color(0xFF030710).withValues(alpha: 0.34),
+                      const Color(0xFF070B14).withValues(alpha: 0.86),
+                      const Color(0xFF0B1120).withValues(alpha: 0.90),
+                      const Color(0xFF060911).withValues(alpha: 0.94),
                     ],
                   ),
                 ),
