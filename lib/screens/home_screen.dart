@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../models/mock_data.dart';
 import '../models/models.dart';
 import '../providers/cart_provider.dart';
+import '../providers/ecommerce_store_provider.dart';
 import '../services/api_service.dart';
 import '../widgets/app_background.dart';
 import '../widgets/loopkos_header.dart';
@@ -40,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasSearchText = false;
   List<Map<String, dynamic>> _products = [];
   bool _isLoading = true;
+  bool _showScrollTop = false;
   Timer? _flashSaleTimer;
   Duration _flashSaleRemaining = const Duration(hours: 2, minutes: 14, seconds: 38);
 
@@ -56,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _searchCtrl.addListener(_onSearchTextChanged);
+    _scrollCtrl.addListener(_onScrollChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final store = readStoreOrNull(context);
@@ -277,9 +280,109 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _onScrollChanged() {
+    if (!_scrollCtrl.hasClients) return;
+    final show = _scrollCtrl.offset > 360;
+    if (show != _showScrollTop) {
+      setState(() => _showScrollTop = show);
+    }
+  }
+
+  Future<void> _showCouponsModal() async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.confirmation_number_outlined,
+                color: AppColors.primaryBright, size: 22),
+            SizedBox(width: 8),
+            Text('Voucher & Kupon LoopKos'),
+          ],
+        ),
+        content: SizedBox(
+          width: 380,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: EcommerceStoreProvider.availableVouchers.map((v) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AppCard(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              v.code,
+                              style: TextStyle(
+                                color: AppColors.primaryText,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              v.title,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              'Min. belanja ${AppConstants.formatRp(v.minPurchase)}',
+                              style: TextStyle(
+                                color: AppColors.mutedForeground,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: v.code));
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Kode ${v.code} disalin! Pakai saat Checkout.',
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(72, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        child: const Text('Salin'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _flashSaleTimer?.cancel();
+    _scrollCtrl.removeListener(_onScrollChanged);
     _searchCtrl.removeListener(_onSearchTextChanged);
     _searchCtrl.dispose();
     _scrollCtrl.dispose();
@@ -453,6 +556,24 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: const LoopKosHeader(currentRoute: '/home'),
+        floatingActionButton: _showScrollTop
+            ? FloatingActionButton.small(
+                heroTag: 'home_scroll_top',
+                onPressed: () {
+                  if (_scrollCtrl.hasClients) {
+                    _scrollCtrl.animateTo(
+                      0,
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
+                },
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                tooltip: 'Kembali ke atas',
+                child: const Icon(Icons.arrow_upward_rounded, size: 20),
+              )
+            : null,
         body: RefreshIndicator(
           color: AppColors.primaryText,
           backgroundColor: AppColors.card,
@@ -519,6 +640,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColors.priceGreen,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              InkWell(
+                                onTap: _showCouponsModal,
+                                child: Text(
+                                  '🎟️ Voucher Saya',
+                                  style: TextStyle(
+                                    color: AppColors.warning,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               InkWell(
@@ -2067,14 +2199,58 @@ class _ProductGridCard extends StatelessWidget {
                         color: AppColors.warning,
                       ),
                       const SizedBox(width: 2),
-                      Text(
-                        '${rating.toStringAsFixed(1)} · Terjual $reviewsCount',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          '${rating.toStringAsFixed(1)} · Terjual $reviewsCount',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'Pickup Rp 0',
+                          style: TextStyle(
+                            color: AppColors.priceGreen,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text(
+                          'COD',
+                          style: TextStyle(
+                            color: AppColors.warning,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],

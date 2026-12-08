@@ -8,6 +8,7 @@ import '../models/models.dart';
 import '../services/api_service.dart';
 import '../widgets/app_background.dart';
 import '../widgets/loopkos_header.dart';
+import '../widgets/main_shell.dart';
 import '../widgets/ui_kit.dart';
 
 class TransactionsScreen extends StatefulWidget {
@@ -23,6 +24,8 @@ class TransactionsScreen extends StatefulWidget {
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String _activeTab = 'buyer';
   String _filterStatus = 'all';
+  String _orderSearch = '';
+  final _orderSearchCtrl = TextEditingController();
   List<Map<String, dynamic>> _buyerTxs = [];
   List<Map<String, dynamic>> _sellerTxs = [];
   bool _isLoading = true;
@@ -33,6 +36,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _orderSearchCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -394,9 +403,27 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         enrichedSeller.where((t) => t['status'] == 'payment_uploaded').length;
 
     final list = _activeTab == 'buyer' ? enrichedBuyer : enrichedSeller;
-    final filtered = _filterStatus == 'all'
+    var filtered = _filterStatus == 'all'
         ? list.where((t) => t['status'] != 'expired').toList()
-        : list.where((t) => t['status'] == _filterStatus).toList();
+        : _filterStatus == 'returns'
+            ? list
+                .where((t) =>
+                    t['returnStatus'] != null &&
+                    t['returnStatus'].toString().isNotEmpty)
+                .toList()
+            : list.where((t) => t['status'] == _filterStatus).toList();
+
+    if (_orderSearch.trim().isNotEmpty) {
+      final q = _orderSearch.trim().toLowerCase();
+      filtered = filtered.where((t) {
+        final idMatch = (t['id'] ?? '').toString().toLowerCase().contains(q);
+        final items = List<Map<String, dynamic>>.from(t['items'] ?? []);
+        final itemMatch = items.any(
+          (i) => (i['name'] ?? '').toString().toLowerCase().contains(q),
+        );
+        return idMatch || itemMatch;
+      }).toList();
+    }
 
     const filters = [
       {'id': 'all', 'label': 'Semua'},
@@ -405,6 +432,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       {'id': 'payment_verified', 'label': 'Diverifikasi'},
       {'id': 'shipped', 'label': 'Dikirim'},
       {'id': 'completed', 'label': 'Selesai'},
+      {'id': 'returns', 'label': 'Retur'},
       {'id': 'cancelled', 'label': 'Dibatalkan'},
     ];
 
@@ -500,6 +528,41 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
                 const SizedBox(height: 14),
 
+                // Search Orders Bar (ala TikTok Shop)
+                if (store != null) ...[
+                  TextField(
+                    controller: _orderSearchCtrl,
+                    onChanged: (v) => setState(() => _orderSearch = v),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: 'Cari pesanan berdasarkan nama barang atau ID...',
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: AppColors.mutedForeground,
+                      ),
+                      suffixIcon: _orderSearch.isNotEmpty
+                          ? IconButton(
+                              onPressed: () {
+                                _orderSearchCtrl.clear();
+                                setState(() => _orderSearch = '');
+                              },
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: AppColors.mutedForeground,
+                              ),
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
                 // Filter chips
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -549,16 +612,94 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     onRetry: _load,
                   )
                 else if (filtered.isEmpty)
-                  EmptyStateView(
-                    icon: _activeTab == 'buyer'
-                        ? Icons.shopping_bag_outlined
-                        : Icons.storefront_outlined,
-                    title: _activeTab == 'buyer'
-                        ? 'Belum ada pembelian'
-                        : 'Belum ada pesanan masuk',
-                    subtitle: _activeTab == 'buyer'
-                        ? 'Pesanan yang kamu buat akan muncul di sini.'
-                        : 'Pesanan dari pembeli akan muncul di sini.',
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      EmptyStateView(
+                        icon: _activeTab == 'buyer'
+                            ? Icons.shopping_bag_outlined
+                            : Icons.storefront_outlined,
+                        title: _activeTab == 'buyer'
+                            ? 'Belum ada pesanan di tab ini'
+                            : 'Belum ada pesanan masuk',
+                        subtitle: _activeTab == 'buyer'
+                            ? 'Yuk eksplor barang kos hemat sekampus!'
+                            : 'Pesanan dari pembeli akan muncul di sini.',
+                      ),
+                      // "Kamu Mungkin Suka" recommendations on empty order tab (ala TikTok Shop)
+                      if (store != null && store.catalogProducts.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'KAMU MUNGKIN SUKA',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          height: 102,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: store.catalogProducts.take(6).length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 10),
+                            itemBuilder: (ctx, i) {
+                              final p = store.catalogProducts[i];
+                              return SizedBox(
+                                width: 200,
+                                child: AppCard(
+                                  padding: const EdgeInsets.all(10),
+                                  onTap: () => Navigator.of(context).pushNamed(
+                                    '/product',
+                                    arguments: p['id'].toString(),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        (p['name'] ?? '').toString(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        (p['sellerCampus'] ?? '').toString(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.mutedForeground,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppConstants.formatRp(
+                                          (p['price'] as num?) ?? 0,
+                                        ),
+                                        style: TextStyle(
+                                          color: AppColors.priceGreen,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ],
                   )
                 else
                   ...filtered.map(
@@ -1524,6 +1665,58 @@ class _TxCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    // Quick Review 5-Star Strip + Buy Again (ala TikTok Shop)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Quick review',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Spacer(),
+                          ...List.generate(
+                            5,
+                            (i) => InkWell(
+                              onTap: onWriteReview,
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 2),
+                                child: Icon(
+                                  Icons.star_outline_rounded,
+                                  size: 20,
+                                  color: AppColors.warning,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton(
+                            onPressed: () => MainShell.switchTab(context, 0),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(64, 32),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            child: const Text(
+                              'Beli Lagi',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ],
