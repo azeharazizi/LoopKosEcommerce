@@ -588,7 +588,7 @@ class _HomeScreenState extends State<HomeScreen> {
               desktop ? 24 : 16,
               desktop ? 20 : 12,
               desktop ? 24 : 16,
-              32,
+              desktop ? 32 : 96,
             ),
             child: ResponsiveContainer(
               maxWidth: 1200,

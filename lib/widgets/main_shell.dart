@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../screens/bundle_screen.dart';
@@ -97,46 +98,263 @@ class MainShellState extends State<MainShell> {
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        extendBody: !desktop,
         body: IndexedStack(
           index: _currentIndex,
           children: pages,
         ),
         bottomNavigationBar: desktop
             ? null
-            : Container(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: AppColors.borderGlass)),
-                ),
-                child: NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: setTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Beranda',
+            : _FloatingGlassNavBar(
+                currentIndex: _currentIndex,
+                onTap: setTab,
               ),
-              NavigationDestination(
-                icon: Icon(Icons.layers_outlined),
-                selectedIcon: Icon(Icons.layers_rounded),
-                label: 'Bundle',
+      ),
+    );
+  }
+}
+
+class _GlassNavItem {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  const _GlassNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+}
+
+class _FloatingGlassNavBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _FloatingGlassNavBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  static const _items = <_GlassNavItem>[
+    _GlassNavItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+      label: 'Beranda',
+    ),
+    _GlassNavItem(
+      icon: Icons.layers_outlined,
+      selectedIcon: Icons.layers_rounded,
+      label: 'Bundle',
+    ),
+    _GlassNavItem(
+      icon: Icons.add_box_outlined,
+      selectedIcon: Icons.add_box_rounded,
+      label: 'Jual',
+    ),
+    _GlassNavItem(
+      icon: Icons.receipt_long_outlined,
+      selectedIcon: Icons.receipt_long_rounded,
+      label: 'Transaksi',
+    ),
+    _GlassNavItem(
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+      label: 'Profil',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final isLight = AppColors.isLight;
+    final barBg = isLight
+        ? const Color(0xCCFFFFFF)
+        : const Color(0xB80F172A);
+    final barBorder = isLight
+        ? Colors.white.withValues(alpha: 0.92)
+        : Colors.white.withValues(alpha: 0.16);
+    final pillBg = isLight
+        ? const Color(0xF2FFFFFF)
+        : Colors.white.withValues(alpha: 0.13);
+    final activeColor = isLight ? const Color(0xFF0F172A) : Colors.white;
+    final inactiveColor = isLight
+        ? const Color(0xFF64748B)
+        : const Color(0xFF94A3B8);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: Container(
+          height: 62,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: [
+              BoxShadow(
+                color: isLight
+                    ? const Color(0x1F0F172A)
+                    : const Color(0x66020617),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.add_box_outlined),
-                selectedIcon: Icon(Icons.add_box_rounded),
-                label: 'Jual',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.receipt_long_outlined),
-                selectedIcon: Icon(Icons.receipt_long_rounded),
-                label: 'Transaksi',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profil',
+              BoxShadow(
+                color: isLight
+                    ? Colors.white.withValues(alpha: 0.6)
+                    : AppColors.primaryBright.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -1),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: barBg,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: barBorder, width: 1.1),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final slotWidth = constraints.maxWidth / _items.length;
+                    return Stack(
+                      children: [
+                        // Smooth sliding liquid-glass active capsule
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          left: currentIndex * slotWidth,
+                          top: 0,
+                          bottom: 0,
+                          width: slotWidth,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: isLight
+                                    ? [
+                                        const Color(0x66C084FC),
+                                        const Color(0x5538BDF8),
+                                        const Color(0x66818CF8),
+                                      ]
+                                    : [
+                                        const Color(0x6660A5FA),
+                                        const Color(0x55A78BFA),
+                                        const Color(0x4438BDF8),
+                                      ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isLight
+                                      ? const Color(0x1A6366F1)
+                                      : const Color(0x332563EB),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            padding: const EdgeInsets.all(1.3),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: pillBg,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Interactive tab items
+                        Row(
+                          children: [
+                            for (int i = 0; i < _items.length; i++)
+                              Expanded(
+                                child: _GlassNavButton(
+                                  item: _items[i],
+                                  selected: i == currentIndex,
+                                  activeColor: activeColor,
+                                  inactiveColor: inactiveColor,
+                                  onTap: () => onTap(i),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassNavButton extends StatelessWidget {
+  final _GlassNavItem item;
+  final bool selected;
+  final Color activeColor;
+  final Color inactiveColor;
+  final VoidCallback onTap;
+
+  const _GlassNavButton({
+    required this.item,
+    required this.selected,
+    required this.activeColor,
+    required this.inactiveColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? activeColor : inactiveColor;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          splashColor: AppColors.primary.withValues(alpha: 0.12),
+          highlightColor: Colors.transparent,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedScale(
+                    scale: selected ? 1.08 : 1.0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      size: 20,
+                      color: color,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
