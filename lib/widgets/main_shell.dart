@@ -166,19 +166,16 @@ class _FloatingGlassNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = AppColors.isLight;
-    final barBg = isLight
-        ? const Color(0xCCFFFFFF)
-        : const Color(0xB80F172A);
     final barBorder = isLight
-        ? Colors.white.withValues(alpha: 0.92)
-        : Colors.white.withValues(alpha: 0.16);
+        ? Colors.white.withValues(alpha: 0.85)
+        : Colors.white.withValues(alpha: 0.22);
     final pillBg = isLight
-        ? const Color(0xF2FFFFFF)
-        : Colors.white.withValues(alpha: 0.13);
+        ? const Color(0xB8FFFFFF)
+        : Colors.white.withValues(alpha: 0.16);
     final activeColor = isLight ? const Color(0xFF0F172A) : Colors.white;
     final inactiveColor = isLight
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
+        ? const Color(0xFF475569)
+        : const Color(0xFFCBD5E1);
 
     return SafeArea(
       top: false,
@@ -191,16 +188,16 @@ class _FloatingGlassNavBar extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: isLight
-                    ? const Color(0x1F0F172A)
-                    : const Color(0x66020617),
+                    ? const Color(0x1A0F172A)
+                    : const Color(0x55020617),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
               BoxShadow(
                 color: isLight
-                    ? Colors.white.withValues(alpha: 0.6)
-                    : AppColors.primaryBright.withValues(alpha: 0.08),
-                blurRadius: 8,
+                    ? Colors.white.withValues(alpha: 0.45)
+                    : AppColors.primaryBright.withValues(alpha: 0.10),
+                blurRadius: 10,
                 offset: const Offset(0, -1),
               ),
             ],
@@ -208,13 +205,25 @@ class _FloatingGlassNavBar extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: barBg,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isLight
+                        ? const [
+                            Color(0x99FFFFFF),
+                            Color(0x78F8FAFC),
+                          ]
+                        : const [
+                            Color(0x7A1E293B),
+                            Color(0x660F172A),
+                          ],
+                  ),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: barBorder, width: 1.1),
+                  border: Border.all(color: barBorder, width: 1.15),
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
