@@ -179,6 +179,16 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((p) => ((p['rating'] as num?) ?? 0) >= 4.7)
         .take(5)
         .toList();
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final desktop = viewportWidth >= kDesktopBreakpoint;
+    final gridCols = viewportWidth >= 1200
+        ? 5
+        : viewportWidth >= 900
+            ? 4
+            : viewportWidth >= 640
+                ? 3
+                : 2;
+    final gridAspectRatio = desktop ? 0.72 : 0.65;
 
     return AppBackground(
       child: Scaffold(
@@ -191,38 +201,150 @@ class _HomeScreenState extends State<HomeScreen> {
           child: SingleChildScrollView(
             controller: _scrollCtrl,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Compact top greeting & impact strip
-                const Text(
-                  'Marketplace Preloved Mahasiswa',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: const [
-                    _ImpactChip(
-                      icon: Icons.eco_outlined,
-                      label: '10k+ Barang Terselamatkan',
-                      color: AppColors.priceGreen,
+            padding: EdgeInsets.fromLTRB(
+              desktop ? 24 : 16,
+              desktop ? 20 : 12,
+              desktop ? 24 : 16,
+              32,
+            ),
+            child: ResponsiveContainer(
+              maxWidth: 1200,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Desktop Tokopedia/Shopee Promo Hero Banner
+                  if (desktop) ...[
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF0E1D38),
+                            Color(0xFF16325C),
+                            Color(0xFF0E2936),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.primaryBright.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: const [
+                                    _ImpactChip(
+                                      icon: Icons.eco_outlined,
+                                      label: '10k+ Barang Terselamatkan',
+                                      color: AppColors.priceGreen,
+                                    ),
+                                    _ImpactChip(
+                                      icon: Icons.school_outlined,
+                                      label: '50+ Kampus',
+                                      color: AppColors.primaryText,
+                                    ),
+                                    _ImpactChip(
+                                      icon: Icons.verified_user_outlined,
+                                      label: 'SSL & Retur Terlindungi',
+                                      color: AppColors.warning,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'Marketplace Preloved Mahasiswa #1',
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                const Text(
+                                  'Hemat hingga 60% untuk perlengkapan kos layak pakai sekampus. Gunakan kode voucher IGLOOP10 atau MABA2026 saat checkout!',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.textSecondary,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ElevatedButton.icon(
+                                  onPressed: () =>
+                                      MainShell.switchTab(context, 1),
+                                  icon: const Icon(Icons.layers_outlined,
+                                      size: 18),
+                                  label: const Text('Jelajahi Bundle Hemat 1-Klik'),
+                                  style: ElevatedButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      MainShell.switchTab(context, 2),
+                                  icon: const Icon(Icons.add_box_outlined,
+                                      size: 18),
+                                  label: const Text('Jual Barang / Isi Kamar Kos'),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(48, 46),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    _ImpactChip(
-                      icon: Icons.school_outlined,
-                      label: '50+ Kampus',
-                      color: AppColors.primaryText,
+                    const SizedBox(height: 16),
+                  ] else ...[
+                    // Compact top greeting & impact strip (Mobile)
+                    const Text(
+                      'Marketplace Preloved Mahasiswa',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                        letterSpacing: -0.3,
+                      ),
                     ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: const [
+                        _ImpactChip(
+                          icon: Icons.eco_outlined,
+                          label: '10k+ Barang Terselamatkan',
+                          color: AppColors.priceGreen,
+                        ),
+                        _ImpactChip(
+                          icon: Icons.school_outlined,
+                          label: '50+ Kampus',
+                          color: AppColors.primaryText,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                   ],
-                ),
-                const SizedBox(height: 12),
 
                 // Search bar
                 Container(
@@ -684,13 +806,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: gridCols,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.65,
+                      childAspectRatio: gridAspectRatio,
                     ),
-                    itemCount: 6,
+                    itemCount: gridCols * 2,
                     itemBuilder: (_, _) => const _ProductShimmerCard(),
                   )
                 else if (visibleProducts.isEmpty)
@@ -716,17 +838,101 @@ class _HomeScreenState extends State<HomeScreen> {
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: gridCols,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.65,
+                      childAspectRatio: gridAspectRatio,
                     ),
                     itemCount: visibleProducts.length,
                     itemBuilder: (_, index) =>
                         _ProductGridCard(product: visibleProducts[index]),
                   ),
-              ],
+
+                // Tokopedia / Shopee Style E-Commerce Footer (Desktop & Live Store)
+                if (store != null) ...[
+                  const SizedBox(height: 28),
+                  const Divider(color: AppColors.border),
+                  const SizedBox(height: 16),
+                  AppCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 24,
+                          runSpacing: 16,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 320),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'LoopKos · Ekonomi Sirkular Kampus',
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Platform C2C Marketplace barang kos preloved mahasiswa. Dilindungi enkripsi HTTPS/SSL & kepatuhan UU PDP No. 27/2022.',
+                                    style: TextStyle(
+                                      color: AppColors.mutedForeground,
+                                      fontSize: 12,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      Navigator.of(context).pushNamed('/help'),
+                                  icon: const Icon(Icons.help_outline_rounded,
+                                      size: 16),
+                                  label: const Text('FAQ & Bantuan'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      Navigator.of(context).pushNamed('/help'),
+                                  icon: const Icon(Icons.shield_outlined,
+                                      size: 16),
+                                  label: const Text('Privasi & Retur'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: () =>
+                                      Navigator.of(context).pushNamed('/admin'),
+                                  icon: const Icon(
+                                      Icons.admin_panel_settings_outlined,
+                                      size: 16),
+                                  label: const Text('Panel Admin'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Kurir: LoopKos Express, J&T, GoSend',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                ],
+              ),
             ),
           ),
         ),

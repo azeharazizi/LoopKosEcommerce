@@ -450,12 +450,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Swipeable Gallery
-              AspectRatio(
-                aspectRatio: 1,
+          child: ResponsiveContainer(
+            maxWidth: 860,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Swipeable Gallery
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 460),
+                  child: AspectRatio(
+                    aspectRatio: 1,
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.card,
@@ -560,6 +564,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                     ],
                   ),
+                ),
                 ),
               ),
 
@@ -1101,6 +1106,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 },
               ),
             ],
+            ),
           ),
         ),
         bottomNavigationBar: Container(

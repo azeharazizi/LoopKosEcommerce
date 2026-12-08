@@ -42,8 +42,10 @@ class HelpLegalScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 860,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Customer Support Card
               AppCard(
@@ -200,6 +202,7 @@ class HelpLegalScreen extends StatelessWidget {
                     '3. Untuk keperluan demo mata kuliah E-Commerce, transaksi menggunakan Payment Gateway Sandbox dan data dummy sesuai ketentuan akademik.',
               ),
             ],
+            ),
           ),
         ),
       ),

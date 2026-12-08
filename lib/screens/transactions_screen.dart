@@ -422,8 +422,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: ResponsiveContainer(
+              maxWidth: 920,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -594,7 +596,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -263,8 +263,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 860,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 'PEMBELIAN',
@@ -823,6 +825,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
         bottomNavigationBar: Container(

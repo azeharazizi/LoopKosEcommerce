@@ -158,8 +158,10 @@ class _BundleScreenState extends State<BundleScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _BundleHeroBanner(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                ResponsiveContainer(
+                  maxWidth: 1000,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   child: _isLoading
                       ? const _BundleLoadingSkeleton()
                       : _hasError
@@ -206,6 +208,7 @@ class _BundleScreenState extends State<BundleScreen> {
                                     const _BundleGraduateInfoCard(),
                                   ],
                                 ),
+                  ),
                 ),
               ],
             ),

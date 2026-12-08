@@ -137,8 +137,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 1100,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Admin Mode Banner
               AppCard(
@@ -199,6 +201,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               if (_tabIndex == 2) _buildInventoryTab(store),
               if (_tabIndex == 3) _buildReturnsTab(context, store),
             ],
+            ),
           ),
         ),
       ),
@@ -236,16 +239,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     BuildContext context,
     EcommerceStoreProvider store,
   ) {
+    final desktop = isDesktopViewport(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
+          crossAxisCount: desktop ? 4 : 2,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          childAspectRatio: 1.55,
+          childAspectRatio: desktop ? 1.7 : 1.55,
           children: [
             _kpiCard(
               'Traffic (Kunjungan)',

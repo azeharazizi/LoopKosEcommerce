@@ -5,6 +5,34 @@ import '../core/theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ecommerce_store_provider.dart';
 
+const double kDesktopBreakpoint = 900.0;
+
+bool isDesktopViewport(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
+
+/// Centers content with a clean max width on laptop/desktop viewports
+/// (Tokopedia / Shopee web style) while staying full-width on mobile.
+class ResponsiveContainer extends StatelessWidget {
+  final Widget child;
+  final double maxWidth;
+
+  const ResponsiveContainer({
+    super.key,
+    required this.child,
+    this.maxWidth = 1200,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    );
+  }
+}
+
 EcommerceStoreProvider? watchStoreOrNull(BuildContext context) {
   try {
     return context.watch<EcommerceStoreProvider>();

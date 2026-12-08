@@ -320,8 +320,10 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 820,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (status != 'cancelled') ...[
                 _PaymentProgressBar(currentStep: activeStep),
@@ -912,6 +914,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

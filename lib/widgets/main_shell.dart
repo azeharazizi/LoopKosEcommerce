@@ -6,6 +6,7 @@ import '../screens/profile_screen.dart';
 import '../screens/sell_room_screen.dart';
 import '../screens/transactions_screen.dart';
 import 'app_background.dart';
+import 'ui_kit.dart';
 
 class MainShell extends StatefulWidget {
   final int initialIndex;
@@ -91,6 +92,7 @@ class MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = _pages;
+    final desktop = isDesktopViewport(context);
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -98,11 +100,13 @@ class MainShellState extends State<MainShell> {
           index: _currentIndex,
           children: pages,
         ),
-        bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.borderGlass)),
-          ),
-          child: NavigationBar(
+        bottomNavigationBar: desktop
+            ? null
+            : Container(
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: AppColors.borderGlass)),
+                ),
+                child: NavigationBar(
             selectedIndex: _currentIndex,
             onDestinationSelected: setTab,
             destinations: const [

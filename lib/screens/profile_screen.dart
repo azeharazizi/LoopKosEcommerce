@@ -90,8 +90,10 @@ class ProfileScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ResponsiveContainer(
+            maxWidth: 820,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Profile Header
               Container(
@@ -551,6 +553,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
