@@ -370,6 +370,39 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ),
           ),
+        if (!desktop && watchStoreOrNull(context) != null && !hasTitle)
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IconButton(
+                onPressed: () => _showNotificationsSheet(context),
+                tooltip: 'Notifikasi',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: AppColors.textSecondary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.notifications_none_rounded, size: 22),
+              ),
+              Positioned(
+                right: 11,
+                top: 11,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: AppColors.destructive,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         Stack(
           clipBehavior: Clip.none,
           children: [

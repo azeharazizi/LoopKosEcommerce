@@ -366,7 +366,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       if (idx > 0) const Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
+                          horizontal: 8,
                           vertical: 12,
                         ),
                         child: Row(
@@ -374,6 +374,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Checkbox(
                               value: !_deselectedIds.contains(cart.items[idx].id),
                               activeColor: AppColors.primary,
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
                               onChanged: (checked) {
                                 setState(() {
                                   if (checked == true) {
@@ -384,9 +387,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 });
                               },
                             ),
+                            const SizedBox(width: 4),
                             Container(
-                              width: 56,
-                              height: 56,
+                              width: 54,
+                              height: 54,
                               decoration: BoxDecoration(
                                 color: AppColors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(10),
@@ -415,7 +419,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       size: 26,
                                     ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

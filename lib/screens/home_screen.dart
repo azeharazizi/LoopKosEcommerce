@@ -550,7 +550,10 @@ class _HomeScreenState extends State<HomeScreen> {
             : viewportWidth >= 640
                 ? 3
                 : 2;
-    final gridAspectRatio = desktop ? 0.72 : 0.65;
+    final isNarrow = viewportWidth < 640;
+    final gridAspectRatio = desktop
+        ? 0.72
+        : (viewportWidth < 430 ? 0.57 : 0.62);
 
     return AppBackground(
       child: Scaffold(
@@ -1033,187 +1036,130 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Catalog Header
-                Row(
+                // Catalog Header (2 rows on mobile so title never gets crushed)
+                Column(
                   key: _catalogKey,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _searchQuery.isNotEmpty
-                                ? 'Hasil: "$_searchQuery"'
-                                : 'Produk Tersedia',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _isLoading
-                                ? 'Memuat katalog...'
-                                : '${visibleProducts.length} barang ditemukan',
-                            style: TextStyle(
-                              color: AppColors.mutedForeground,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (store != null) ...[
-                      PopupMenuButton<String>(
-                        tooltip: 'Filter Kampus',
-                        color: AppColors.card,
-                        initialValue: _selectedCampus ?? '',
-                        onSelected: (v) => setState(
-                          () => _selectedCampus = v.isEmpty ? null : v,
-                        ),
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
-                            value: '',
-                            child: Text('Semua Kampus'),
-                          ),
-                          ...AppConstants.campusOptions.map(
-                            (c) => PopupMenuItem(value: c, child: Text(c)),
-                          ),
-                        ],
-                        child: Container(
-                          height: 48,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: _selectedCampus != null
-                                ? AppColors.primary.withValues(alpha: 0.2)
-                                : AppColors.surfaceElevated,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _selectedCampus != null
-                                  ? AppColors.primaryBright
-                                  : AppColors.border,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.school_outlined,
-                                size: 17,
-                                color: AppColors.textPrimary,
-                              ),
-                              const SizedBox(width: 4),
                               Text(
-                                _selectedCampus == null ? 'Kampus' : 'Kampus ✓',
+                                _searchQuery.isNotEmpty
+                                    ? 'Hasil: "$_searchQuery"'
+                                    : 'Produk Tersedia',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
                                   color: AppColors.textPrimary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _isLoading
+                                    ? 'Memuat katalog...'
+                                    : '${visibleProducts.length} barang ditemukan',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.mutedForeground,
+                                  fontSize: 13,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    PopupMenuButton<String>(
-                      tooltip: 'Urutkan produk',
-                      color: AppColors.card,
-                      initialValue: _sortBy,
-                      onSelected: (v) => setState(() => _sortBy = v),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'newest', child: Text('Terbaru')),
-                        PopupMenuItem(value: 'price_asc', child: Text('Harga Termurah')),
-                        PopupMenuItem(value: 'price_desc', child: Text('Harga Termahal')),
-                        PopupMenuItem(value: 'rating_desc', child: Text('Rating Tertinggi')),
-                      ],
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: _sortBy != 'newest'
-                              ? AppColors.primary.withValues(alpha: 0.2)
-                              : AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _sortBy != 'newest'
-                                ? AppColors.primaryBright
-                                : AppColors.border,
+                        const SizedBox(width: 8),
+                        if (!isNarrow) ...[
+                          if (store != null) ...[
+                            _campusPopupButton(),
+                            const SizedBox(width: 6),
+                          ],
+                          _sortPopupButton(),
+                          if (store != null) ...[
+                            const SizedBox(width: 6),
+                            _wishlistToggleButton(compact: true),
+                          ],
+                          const SizedBox(width: 8),
+                        ],
+                        ElevatedButton.icon(
+                          onPressed: () => MainShell.switchTab(context, 2),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Jual'),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(84, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
                         ),
+                      ],
+                    ),
+                    if (isNarrow) ...[
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.sort_rounded,
-                              size: 18,
-                              color: AppColors.textPrimary,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Urutkan',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                            if (store != null) ...[
+                              _campusPopupButton(),
+                              const SizedBox(width: 8),
+                            ],
+                            _sortPopupButton(),
+                            if (store != null) ...[
+                              const SizedBox(width: 8),
+                              _wishlistToggleButton(compact: false),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: _showCouponsModal,
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  height: 44,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.warning.withValues(
+                                      alpha: 0.14,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: AppColors.warning.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.confirmation_number_outlined,
+                                        size: 16,
+                                        color: AppColors.warning,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'Voucher',
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
-                    ),
-                    if (store != null) ...[
-                      const SizedBox(width: 6),
-                      IconButton(
-                        onPressed: () =>
-                            setState(() => _wishlistOnly = !_wishlistOnly),
-                        tooltip: 'Filter Wishlist',
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                          backgroundColor: _wishlistOnly
-                              ? const Color(0x33F43F5E)
-                              : AppColors.surfaceElevated,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: _wishlistOnly
-                                  ? const Color(0xFFF43F5E)
-                                  : AppColors.border,
-                            ),
-                          ),
-                        ),
-                        icon: Icon(
-                          _wishlistOnly
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          size: 20,
-                          color: _wishlistOnly
-                              ? const Color(0xFFF43F5E)
-                              : AppColors.textSecondary,
-                        ),
-                      ),
                     ],
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      onPressed: () => MainShell.switchTab(context, 2),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Jual'),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(84, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -1344,26 +1290,36 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.bolt_rounded,
-                                  color: AppColors.warning,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'FLASH SALE PINDAHAN KOS',
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    letterSpacing: 0.3,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.bolt_rounded,
+                                    color: AppColors.warning,
+                                    size: 20,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      isNarrow
+                                          ? 'FLASH SALE KOS'
+                                          : 'FLASH SALE PINDAHAN KOS',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13.5,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 _countdownBox(
                                   _flashSaleRemaining.inHours
@@ -1404,7 +1360,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               final price = (p['price'] as num?)?.toInt() ?? 0;
                               final origPrice = (price * 1.25).round();
                               return SizedBox(
-                                width: 215,
+                                width: isNarrow ? 186 : 215,
                                 child: AppCard(
                                   padding: const EdgeInsets.all(10),
                                   onTap: () => Navigator.of(context).pushNamed(
@@ -1459,17 +1415,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                             style: TextStyle(
                                               color: AppColors.priceGreen,
                                               fontWeight: FontWeight.w800,
-                                              fontSize: 14,
+                                              fontSize: 13.5,
                                             ),
                                           ),
                                           const SizedBox(width: 6),
-                                          Text(
-                                            AppConstants.formatRp(origPrice),
-                                            style: TextStyle(
-                                              color: AppColors.mutedForeground,
-                                              fontSize: 11,
-                                              decoration:
-                                                  TextDecoration.lineThrough,
+                                          Flexible(
+                                            child: Text(
+                                              AppConstants.formatRp(origPrice),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: AppColors.mutedForeground,
+                                                fontSize: 11,
+                                                decoration:
+                                                    TextDecoration.lineThrough,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -1755,6 +1715,182 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _campusPopupButton() {
+    return PopupMenuButton<String>(
+      tooltip: 'Filter Kampus',
+      color: AppColors.card,
+      initialValue: _selectedCampus ?? '',
+      onSelected: (v) => setState(
+        () => _selectedCampus = v.isEmpty ? null : v,
+      ),
+      itemBuilder: (_) => [
+        const PopupMenuItem(
+          value: '',
+          child: Text('Semua Kampus'),
+        ),
+        ...AppConstants.campusOptions.map(
+          (c) => PopupMenuItem(value: c, child: Text(c)),
+        ),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: _selectedCampus != null
+              ? AppColors.primary.withValues(alpha: 0.2)
+              : AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _selectedCampus != null
+                ? AppColors.primaryBright
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.school_outlined,
+              size: 16,
+              color: AppColors.textPrimary,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              _selectedCampus == null ? 'Kampus' : 'Kampus ✓',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sortPopupButton() {
+    return PopupMenuButton<String>(
+      tooltip: 'Urutkan produk',
+      color: AppColors.card,
+      initialValue: _sortBy,
+      onSelected: (v) => setState(() => _sortBy = v),
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 'newest', child: Text('Terbaru')),
+        PopupMenuItem(value: 'price_asc', child: Text('Harga Termurah')),
+        PopupMenuItem(value: 'price_desc', child: Text('Harga Termahal')),
+        PopupMenuItem(value: 'rating_desc', child: Text('Rating Tertinggi')),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: _sortBy != 'newest'
+              ? AppColors.primary.withValues(alpha: 0.2)
+              : AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _sortBy != 'newest'
+                ? AppColors.primaryBright
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.sort_rounded,
+              size: 17,
+              color: AppColors.textPrimary,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              'Urutkan',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _wishlistToggleButton({required bool compact}) {
+    if (compact) {
+      return IconButton(
+        onPressed: () => setState(() => _wishlistOnly = !_wishlistOnly),
+        tooltip: 'Filter Wishlist',
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          backgroundColor: _wishlistOnly
+              ? const Color(0x33F43F5E)
+              : AppColors.surfaceElevated,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: _wishlistOnly
+                  ? const Color(0xFFF43F5E)
+                  : AppColors.border,
+            ),
+          ),
+        ),
+        icon: Icon(
+          _wishlistOnly
+              ? Icons.favorite_rounded
+              : Icons.favorite_border_rounded,
+          size: 19,
+          color: _wishlistOnly
+              ? const Color(0xFFF43F5E)
+              : AppColors.textSecondary,
+        ),
+      );
+    }
+    return InkWell(
+      onTap: () => setState(() => _wishlistOnly = !_wishlistOnly),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: _wishlistOnly
+              ? const Color(0x33F43F5E)
+              : AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _wishlistOnly ? const Color(0xFFF43F5E) : AppColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _wishlistOnly
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              size: 16,
+              color: _wishlistOnly
+                  ? const Color(0xFFF43F5E)
+                  : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              'Wishlist',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -2214,7 +2350,9 @@ class _ProductGridCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 3),
-                  Row(
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -2234,7 +2372,6 @@ class _ProductGridCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 5,
