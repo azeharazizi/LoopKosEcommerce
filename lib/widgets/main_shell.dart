@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../screens/bundle_screen.dart';
@@ -60,21 +61,38 @@ class MainShell extends StatefulWidget {
 
 class MainShellState extends State<MainShell> {
   late int _currentIndex;
+  late final Set<int> _visitedTabs;
+  final Map<int, Widget> _cachedPages = {};
 
-  List<Widget> get _pages =>
-      widget.pages ??
-      [
-        HomeScreen(),
-        BundleScreen(),
-        SellRoomScreen(),
-        TransactionsScreen(),
-        ProfileScreen(),
-      ];
+  static const int _defaultTabCount = 5;
+
+  int get _tabCount => widget.pages?.length ?? _defaultTabCount;
+
+  Widget _buildDefaultPage(int index) {
+    return switch (index) {
+      0 => const HomeScreen(),
+      1 => const BundleScreen(),
+      2 => const SellRoomScreen(),
+      3 => const TransactionsScreen(),
+      _ => const ProfileScreen(),
+    };
+  }
+
+  List<Widget> _buildStackChildren() {
+    if (widget.pages != null) return widget.pages!;
+    return List<Widget>.generate(_defaultTabCount, (index) {
+      if (!_visitedTabs.contains(index)) {
+        return const SizedBox.shrink();
+      }
+      return _cachedPages.putIfAbsent(index, () => _buildDefaultPage(index));
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, _pages.length - 1);
+    _currentIndex = widget.initialIndex.clamp(0, _tabCount - 1);
+    _visitedTabs = {_currentIndex};
     MainShell._mountedShells.add(this);
   }
 
@@ -85,15 +103,18 @@ class MainShellState extends State<MainShell> {
   }
 
   void setTab(int index) {
-    final clamped = index.clamp(0, _pages.length - 1);
+    final clamped = index.clamp(0, _tabCount - 1);
     if (clamped == _currentIndex) return;
-    setState(() => _currentIndex = clamped);
+    setState(() {
+      _currentIndex = clamped;
+      _visitedTabs.add(clamped);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     watchStoreOrNull(context);
-    final pages = _pages;
+    final pages = _buildStackChildren();
     final desktop = isDesktopViewport(context);
     return AppBackground(
       child: Scaffold(
@@ -202,102 +223,119 @@ class _FloatingGlassNavBar extends StatelessWidget {
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isLight
-                        ? const [
-                            Color(0x99FFFFFF),
-                            Color(0x78F8FAFC),
-                          ]
-                        : const [
-                            Color(0x7A1E293B),
-                            Color(0x660F172A),
-                          ],
-                  ),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: barBorder, width: 1.15),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final slotWidth = constraints.maxWidth / _items.length;
-                    return Stack(
-                      children: [
-                        // Smooth sliding liquid-glass active capsule
-                        AnimatedPositioned(
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutCubic,
-                          left: currentIndex * slotWidth,
-                          top: 0,
-                          bottom: 0,
-                          width: slotWidth,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(999),
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: isLight
-                                    ? [
-                                        const Color(0x66C084FC),
-                                        const Color(0x5538BDF8),
-                                        const Color(0x66818CF8),
-                                      ]
-                                    : [
-                                        const Color(0x6660A5FA),
-                                        const Color(0x55A78BFA),
-                                        const Color(0x4438BDF8),
-                                      ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isLight
-                                      ? const Color(0x1A6366F1)
-                                      : const Color(0x332563EB),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            padding: const EdgeInsets.all(1.3),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: pillBg,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Interactive tab items
-                        Row(
-                          children: [
-                            for (int i = 0; i < _items.length; i++)
-                              Expanded(
-                                child: _GlassNavButton(
-                                  item: _items[i],
-                                  selected: i == currentIndex,
-                                  activeColor: activeColor,
-                                  inactiveColor: inactiveColor,
-                                  onTap: () => onTap(i),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
+          child: RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: kIsWeb
+                  ? _buildGlassSurface(
+                      isLight: isLight,
+                      barBorder: barBorder,
+                      pillBg: pillBg,
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                    )
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: _buildGlassSurface(
+                        isLight: isLight,
+                        barBorder: barBorder,
+                        pillBg: pillBg,
+                        activeColor: activeColor,
+                        inactiveColor: inactiveColor,
+                      ),
+                    ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildGlassSurface({
+    required bool isLight,
+    required Color barBorder,
+    required Color pillBg,
+    required Color activeColor,
+    required Color inactiveColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isLight
+              ? const [
+                  Color(0xD6FFFFFF),
+                  Color(0xC2F1F5F9),
+                ]
+              : const [
+                  Color(0xB81E293B),
+                  Color(0xA80B1220),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: barBorder, width: 1.15),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final slotWidth = constraints.maxWidth / _items.length;
+          return Stack(
+            children: [
+              // Smooth sliding liquid-glass active capsule
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                left: currentIndex * slotWidth,
+                top: 0,
+                bottom: 0,
+                width: slotWidth,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: isLight
+                          ? const [
+                              Color(0x66C084FC),
+                              Color(0x5538BDF8),
+                              Color(0x66818CF8),
+                            ]
+                          : const [
+                              Color(0x6660A5FA),
+                              Color(0x55A78BFA),
+                              Color(0x4438BDF8),
+                            ],
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(1.3),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: pillBg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+              ),
+              // Interactive tab items
+              Row(
+                children: [
+                  for (int i = 0; i < _items.length; i++)
+                    Expanded(
+                      child: _GlassNavButton(
+                        item: _items[i],
+                        selected: i == currentIndex,
+                        activeColor: activeColor,
+                        inactiveColor: inactiveColor,
+                        onTap: () => onTap(i),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

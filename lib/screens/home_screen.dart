@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -41,9 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasSearchText = false;
   List<Map<String, dynamic>> _products = [];
   bool _isLoading = true;
-  bool _showScrollTop = false;
-  Timer? _flashSaleTimer;
-  Duration _flashSaleRemaining = const Duration(hours: 2, minutes: 14, seconds: 38);
+  final ValueNotifier<bool> _showScrollTop = ValueNotifier<bool>(false);
 
   static const _trendingKeywords = [
     'Meja Belajar',
@@ -65,7 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (store != null) {
         store.trackPageView();
         store.syncFromSupabase();
-        _startFlashSaleTimer();
         if (!store.promoPopupShown) {
           store.markPromoPopupShown();
           Future.delayed(const Duration(milliseconds: 650), () {
@@ -75,20 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
     _fetchProducts();
-  }
-
-  void _startFlashSaleTimer() {
-    _flashSaleTimer?.cancel();
-    _flashSaleTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() {
-        if (_flashSaleRemaining.inSeconds > 1) {
-          _flashSaleRemaining -= const Duration(seconds: 1);
-        } else {
-          _flashSaleRemaining = const Duration(hours: 2, minutes: 59, seconds: 59);
-        }
-      });
-    });
   }
 
   Future<void> _showWelcomePromoModal() async {
@@ -283,8 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onScrollChanged() {
     if (!_scrollCtrl.hasClients) return;
     final show = _scrollCtrl.offset > 360;
-    if (show != _showScrollTop) {
-      setState(() => _showScrollTop = show);
+    if (show != _showScrollTop.value) {
+      _showScrollTop.value = show;
     }
   }
 
@@ -381,9 +365,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _flashSaleTimer?.cancel();
     _scrollCtrl.removeListener(_onScrollChanged);
     _searchCtrl.removeListener(_onSearchTextChanged);
+    _showScrollTop.dispose();
     _searchCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
@@ -553,48 +537,307 @@ class _HomeScreenState extends State<HomeScreen> {
     final isNarrow = viewportWidth < 640;
     final gridAspectRatio = desktop
         ? 0.72
-        : (viewportWidth < 430 ? 0.57 : 0.62);
+        : (viewportWidth < 430 ? 0.57 : 0.65);
+    final hPad = math.max(desktop ? 24.0 : 16.0, (viewportWidth - 1200) / 2);
 
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: const LoopKosHeader(currentRoute: '/home'),
-        floatingActionButton: _showScrollTop
-            ? FloatingActionButton.small(
-                heroTag: 'home_scroll_top',
-                onPressed: () {
-                  if (_scrollCtrl.hasClients) {
-                    _scrollCtrl.animateTo(
-                      0,
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOutCubic,
-                    );
-                  }
-                },
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                tooltip: 'Kembali ke atas',
-                child: const Icon(Icons.arrow_upward_rounded, size: 20),
-              )
-            : null,
+        floatingActionButton: ValueListenableBuilder<bool>(
+          valueListenable: _showScrollTop,
+          builder: (context, visible, _) {
+            if (!visible) return const SizedBox.shrink();
+            return FloatingActionButton.small(
+              heroTag: 'home_scroll_top',
+              onPressed: () {
+                if (_scrollCtrl.hasClients) {
+                  _scrollCtrl.animateTo(
+                    0,
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                  );
+                }
+              },
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              tooltip: 'Kembali ke atas',
+              child: const Icon(Icons.arrow_upward_rounded, size: 20),
+            );
+          },
+        ),
         body: RefreshIndicator(
           color: AppColors.primaryText,
           backgroundColor: AppColors.card,
           onRefresh: _fetchProducts,
-          child: SingleChildScrollView(
-            controller: _scrollCtrl,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              desktop ? 24 : 16,
-              desktop ? 20 : 12,
-              desktop ? 24 : 16,
-              desktop ? 32 : 96,
+          child: store == null
+              ? SingleChildScrollView(
+                  controller: _scrollCtrl,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    hPad,
+                    desktop ? 20 : 12,
+                    hPad,
+                    desktop ? 32 : 96,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHomeHeaderSection(
+                        context: context,
+                        store: store,
+                        desktop: desktop,
+                        isNarrow: isNarrow,
+                        hasActiveFilter: hasActiveFilter,
+                        visibleProducts: visibleProducts,
+                        recommendations: recommendations,
+                      ),
+                      if (_isLoading)
+                        ...List.generate(
+                          2,
+                          (rowIndex) => _buildProductRow(
+                            rowIndex: rowIndex,
+                            gridCols: gridCols,
+                            viewportWidth: viewportWidth,
+                            hPad: hPad,
+                            gridAspectRatio: gridAspectRatio,
+                            visibleProducts: visibleProducts,
+                          ),
+                        )
+                      else if (visibleProducts.isEmpty)
+                        _buildEmptyProductsCard(hasActiveFilter)
+                      else
+                        ...List.generate(
+                          (visibleProducts.length / gridCols).ceil(),
+                          (rowIndex) => _buildProductRow(
+                            rowIndex: rowIndex,
+                            gridCols: gridCols,
+                            viewportWidth: viewportWidth,
+                            hPad: hPad,
+                            gridAspectRatio: gridAspectRatio,
+                            visibleProducts: visibleProducts,
+                          ),
+                        ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  controller: _scrollCtrl,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    hPad,
+                    desktop ? 20 : 12,
+                    hPad,
+                    desktop ? 32 : 96,
+                  ),
+                  itemCount: 2 +
+                      (_isLoading
+                          ? 2
+                          : visibleProducts.isEmpty
+                              ? 1
+                              : (visibleProducts.length / gridCols).ceil()),
+                  itemBuilder: (context, itemIndex) {
+                    if (itemIndex == 0) {
+                      return _buildHomeHeaderSection(
+                        context: context,
+                        store: store,
+                        desktop: desktop,
+                        isNarrow: isNarrow,
+                        hasActiveFilter: hasActiveFilter,
+                        visibleProducts: visibleProducts,
+                        recommendations: recommendations,
+                      );
+                    }
+
+                    final rowCount = _isLoading
+                        ? 2
+                        : visibleProducts.isEmpty
+                            ? 1
+                            : (visibleProducts.length / gridCols).ceil();
+
+                    if (itemIndex == rowCount + 1) {
+                      return _buildHomeFooter(context);
+                    }
+
+                    if (!_isLoading && visibleProducts.isEmpty) {
+                      return _buildEmptyProductsCard(hasActiveFilter);
+                    }
+
+                    return _buildProductRow(
+                      rowIndex: itemIndex - 1,
+                      gridCols: gridCols,
+                      viewportWidth: viewportWidth,
+                      hPad: hPad,
+                      gridAspectRatio: gridAspectRatio,
+                      visibleProducts: visibleProducts,
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyProductsCard(bool hasActiveFilter) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: hasActiveFilter
+          ? EmptyStateView(
+              icon: Icons.search_off_rounded,
+              title: 'Barang tidak ditemukan',
+              subtitle: 'Coba kata kunci lain atau reset filter yang aktif.',
+              actionLabel: 'Reset Filter',
+              onAction: _resetFilters,
+            )
+          : EmptyStateView(
+              icon: Icons.inventory_2_outlined,
+              title: 'Belum ada produk',
+              subtitle: 'Jadilah yang pertama jual barang kos di LoopKos.',
+              actionLabel: 'Mulai Jualan',
+              onAction: () => MainShell.switchTab(context, 2),
             ),
-            child: ResponsiveContainer(
-              maxWidth: 1200,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    );
+  }
+
+  Widget _buildProductRow({
+    required int rowIndex,
+    required int gridCols,
+    required double viewportWidth,
+    required double hPad,
+    required double gridAspectRatio,
+    required List<Map<String, dynamic>> visibleProducts,
+  }) {
+    final start = rowIndex * gridCols;
+    final contentWidth = math.min(viewportWidth - (hPad * 2), 1200.0);
+    final cardWidth = (contentWidth - (12.0 * (gridCols - 1))) / gridCols;
+    final cardHeight = cardWidth / gridAspectRatio;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SizedBox(
+        height: cardHeight,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int col = 0; col < gridCols; col++) ...[
+              if (col > 0) const SizedBox(width: 12),
+              Expanded(
+                child: _isLoading
+                    ? const _ProductShimmerCard()
+                    : (start + col) < visibleProducts.length
+                        ? RepaintBoundary(
+                            child: _ProductGridCard(
+                              product: visibleProducts[start + col],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeFooter(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 28),
+        Divider(color: AppColors.border),
+        const SizedBox(height: 16),
+        AppCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 24,
+                runSpacing: 16,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'LoopKos · Ekonomi Sirkular Kampus',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Platform C2C Marketplace barang kos preloved mahasiswa. Dilindungi enkripsi HTTPS/SSL & kepatuhan UU PDP No. 27/2022.',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            Navigator.of(context).pushNamed('/help'),
+                        icon: const Icon(Icons.help_outline_rounded, size: 16),
+                        label: const Text('FAQ & Bantuan'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            Navigator.of(context).pushNamed('/help'),
+                        icon: const Icon(Icons.shield_outlined, size: 16),
+                        label: const Text('Privasi & Retur'),
+                      ),
+                      if (watchAuthOrNull(context)?.user?.isAdmin == true)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/admin'),
+                          icon: const Icon(
+                            Icons.admin_panel_settings_outlined,
+                            size: 16,
+                          ),
+                          label: const Text('Panel Admin'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Pengiriman: Ambil di Kos Pemilik, GoSend / GrabExpress, Kurir Lokal',
+                style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHomeHeaderSection({
+    required BuildContext context,
+    required EcommerceStoreProvider? store,
+    required bool desktop,
+    required bool isNarrow,
+    required bool hasActiveFilter,
+    required List<Map<String, dynamic>> visibleProducts,
+    required List<Map<String, dynamic>> recommendations,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
                   // Desktop Top Utility Strip (ala Shopee / Tokopedia)
                   if (desktop) ...[
                     Padding(
@@ -1318,34 +1561,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _countdownBox(
-                                  _flashSaleRemaining.inHours
-                                      .toString()
-                                      .padLeft(2, '0'),
-                                ),
-                                const Text(' : ',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.warning)),
-                                _countdownBox(
-                                  (_flashSaleRemaining.inMinutes % 60)
-                                      .toString()
-                                      .padLeft(2, '0'),
-                                ),
-                                const Text(' : ',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.warning)),
-                                _countdownBox(
-                                  (_flashSaleRemaining.inSeconds % 60)
-                                      .toString()
-                                      .padLeft(2, '0'),
-                                ),
-                              ],
-                            ),
+                            const _FlashSaleCountdown(),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -1579,144 +1795,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 14),
                 ],
 
-                // Product Grid / Loading / Empty
-                if (_isLoading)
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: gridCols,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: gridAspectRatio,
-                    ),
-                    itemCount: gridCols * 2,
-                    itemBuilder: (_, _) => const _ProductShimmerCard(),
-                  )
-                else if (visibleProducts.isEmpty)
-                  AppCard(
-                    padding: EdgeInsets.zero,
-                    child: hasActiveFilter
-                        ? EmptyStateView(
-                            icon: Icons.search_off_rounded,
-                            title: 'Barang tidak ditemukan',
-                            subtitle: 'Coba kata kunci lain atau reset filter yang aktif.',
-                            actionLabel: 'Reset Filter',
-                            onAction: _resetFilters,
-                          )
-                        : EmptyStateView(
-                            icon: Icons.inventory_2_outlined,
-                            title: 'Belum ada produk',
-                            subtitle: 'Jadilah yang pertama jual barang kos di LoopKos.',
-                            actionLabel: 'Mulai Jualan',
-                            onAction: () => MainShell.switchTab(context, 2),
-                          ),
-                  )
-                else
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: gridCols,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: gridAspectRatio,
-                    ),
-                    itemCount: visibleProducts.length,
-                    itemBuilder: (_, index) => RepaintBoundary(
-                      child: _ProductGridCard(product: visibleProducts[index]),
-                    ),
-                  ),
-
-                // Tokopedia / Shopee Style E-Commerce Footer (Desktop & Live Store)
-                if (store != null) ...[
-                  const SizedBox(height: 28),
-                  Divider(color: AppColors.border),
-                  const SizedBox(height: 16),
-                  AppCard(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 24,
-                          runSpacing: 16,
-                          alignment: WrapAlignment.spaceBetween,
-                          children: [
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'LoopKos · Ekonomi Sirkular Kampus',
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'Platform C2C Marketplace barang kos preloved mahasiswa. Dilindungi enkripsi HTTPS/SSL & kepatuhan UU PDP No. 27/2022.',
-                                    style: TextStyle(
-                                      color: AppColors.mutedForeground,
-                                      fontSize: 12,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                OutlinedButton.icon(
-                                  onPressed: () =>
-                                      Navigator.of(context).pushNamed('/help'),
-                                  icon: const Icon(Icons.help_outline_rounded,
-                                      size: 16),
-                                  label: const Text('FAQ & Bantuan'),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: () =>
-                                      Navigator.of(context).pushNamed('/help'),
-                                  icon: const Icon(Icons.shield_outlined,
-                                      size: 16),
-                                  label: const Text('Privasi & Retur'),
-                                ),
-                                if (watchAuthOrNull(context)?.user?.isAdmin == true)
-                                  OutlinedButton.icon(
-                                    onPressed: () =>
-                                        Navigator.of(context).pushNamed('/admin'),
-                                    icon: const Icon(
-                                        Icons.admin_panel_settings_outlined,
-                                        size: 16),
-                                    label: const Text('Panel Admin'),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          '© 2026 LoopKos · Pembayaran: QRIS / E-Wallet Sandbox · Virtual Account · COD · Pengiriman: Ambil di Kos Pemilik, GoSend / GrabExpress, Kurir Lokal',
-                          style: TextStyle(
-                            color: AppColors.mutedForeground,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -1941,25 +2020,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _countdownBox(String digits) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.warning,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        digits,
-        style: const TextStyle(
-          color: Color(0xFF0F172A),
-          fontWeight: FontWeight.w800,
-          fontSize: 12,
-          fontFeatures: [FontFeature.tabularFigures()],
-        ),
-      ),
-    );
-  }
-
   Widget _categoryChip(String? id, String label, IconData icon) {
     final selected = _selectedCategory == id;
     return Padding(
@@ -2007,6 +2067,86 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FlashSaleCountdown extends StatefulWidget {
+  const _FlashSaleCountdown();
+
+  @override
+  State<_FlashSaleCountdown> createState() => _FlashSaleCountdownState();
+}
+
+class _FlashSaleCountdownState extends State<_FlashSaleCountdown> {
+  Timer? _timer;
+  Duration _remaining = const Duration(hours: 2, minutes: 14, seconds: 38);
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_remaining.inSeconds > 1) {
+          _remaining -= const Duration(seconds: 1);
+        } else {
+          _remaining = const Duration(hours: 2, minutes: 59, seconds: 59);
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _box(String digits) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.warning,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        digits,
+        style: const TextStyle(
+          color: Color(0xFF0F172A),
+          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _box(_remaining.inHours.toString().padLeft(2, '0')),
+          const Text(
+            ' : ',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AppColors.warning,
+            ),
+          ),
+          _box((_remaining.inMinutes % 60).toString().padLeft(2, '0')),
+          const Text(
+            ' : ',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AppColors.warning,
+            ),
+          ),
+          _box((_remaining.inSeconds % 60).toString().padLeft(2, '0')),
+        ],
       ),
     );
   }
@@ -2222,7 +2362,7 @@ class _ProductGridCard extends StatelessWidget {
                       Image.network(
                         displayImageUrl,
                         fit: BoxFit.cover,
-                        cacheWidth: 480,
+                        cacheWidth: 280,
                         filterQuality: FilterQuality.low,
                         gaplessPlayback: true,
                         loadingBuilder: (context, child, loadingProgress) {

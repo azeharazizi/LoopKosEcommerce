@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'ui_kit.dart';
@@ -44,6 +45,7 @@ class AppBackground extends StatelessWidget {
                     'assets/images/app_bg.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
+                    cacheWidth: kIsWeb ? 360 : null,
                     filterQuality: FilterQuality.low,
                   ),
                   IgnorePointer(
