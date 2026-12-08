@@ -845,8 +845,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       childAspectRatio: gridAspectRatio,
                     ),
                     itemCount: visibleProducts.length,
-                    itemBuilder: (_, index) =>
-                        _ProductGridCard(product: visibleProducts[index]),
+                    itemBuilder: (_, index) => RepaintBoundary(
+                      child: _ProductGridCard(product: visibleProducts[index]),
+                    ),
                   ),
 
                 // Tokopedia / Shopee Style E-Commerce Footer (Desktop & Live Store)
@@ -1188,6 +1189,9 @@ class _ProductGridCard extends StatelessWidget {
                       Image.network(
                         imageUrls.first,
                         fit: BoxFit.cover,
+                        cacheWidth: 480,
+                        filterQuality: FilterQuality.low,
+                        gaplessPlayback: true,
                         loadingBuilder: (context, child, loadingProgress) {
                           if (loadingProgress == null) return child;
                           return const ShimmerBox(radius: 0);

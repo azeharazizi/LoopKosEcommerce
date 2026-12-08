@@ -356,6 +356,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   ? Image.network(
                                       cart.items[idx].imageUrls.first,
                                       fit: BoxFit.cover,
+                                      cacheWidth: 160,
+                                      filterQuality: FilterQuality.low,
                                       errorBuilder: (_, _, _) => Icon(
                                         AppConstants.categoryIconData(
                                           cart.items[idx].category,

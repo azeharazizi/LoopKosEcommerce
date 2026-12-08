@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +52,14 @@ class LoopKosApp extends StatelessWidget {
         title: 'LoopKos',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme(),
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          dragDevices: {
+            PointerDeviceKind.touch,
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.trackpad,
+            PointerDeviceKind.stylus,
+          },
+        ),
         home: const AuthGate(),
         onGenerateRoute: (settings) {
           switch (settings.name) {

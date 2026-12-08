@@ -478,6 +478,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           itemBuilder: (_, i) => Image.network(
                             images[i],
                             fit: BoxFit.cover,
+                            cacheWidth: 960,
+                            gaplessPlayback: true,
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) return child;
                               return const ShimmerBox(radius: 0);
