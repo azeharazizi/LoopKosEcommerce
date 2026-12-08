@@ -18,8 +18,14 @@ class EcommerceStoreProvider extends ChangeNotifier {
 
   // Theme mode (default: dark mode)
   bool _isLightMode = false;
+  bool _promoPopupShown = false;
   bool get isLightMode => _isLightMode;
+  bool get promoPopupShown => _promoPopupShown;
   bool get isSyncing => _isSyncing;
+
+  void markPromoPopupShown() {
+    _promoPopupShown = true;
+  }
 
   void setLightMode(bool value) {
     if (_isLightMode == value) return;

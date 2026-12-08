@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../core/theme.dart';
@@ -36,23 +38,246 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasSearchText = false;
   List<Map<String, dynamic>> _products = [];
   bool _isLoading = true;
+  Timer? _flashSaleTimer;
+  Duration _flashSaleRemaining = const Duration(hours: 2, minutes: 14, seconds: 38);
+
+  static const _trendingKeywords = [
+    'Meja Belajar',
+    'Rice Cooker',
+    'Setrika',
+    'Buku Kalkulus',
+    'Keranjang Laundry',
+    'Panci',
+  ];
 
   @override
   void initState() {
     super.initState();
     _searchCtrl.addListener(_onSearchTextChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final store = readStoreOrNull(context);
-        store?.trackPageView();
-        store?.syncFromSupabase();
+      if (!mounted) return;
+      final store = readStoreOrNull(context);
+      if (store != null) {
+        store.trackPageView();
+        store.syncFromSupabase();
+        _startFlashSaleTimer();
+        if (!store.promoPopupShown) {
+          store.markPromoPopupShown();
+          Future.delayed(const Duration(milliseconds: 650), () {
+            if (mounted) _showWelcomePromoModal();
+          });
+        }
       }
     });
     _fetchProducts();
   }
 
+  void _startFlashSaleTimer() {
+    _flashSaleTimer?.cancel();
+    _flashSaleTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_flashSaleRemaining.inSeconds > 1) {
+          _flashSaleRemaining -= const Duration(seconds: 1);
+        } else {
+          _flashSaleRemaining = const Duration(hours: 2, minutes: 59, seconds: 59);
+        }
+      });
+    });
+  }
+
+  Future<void> _showWelcomePromoModal() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF0F2557),
+                  Color(0xFF1D4ED8),
+                  Color(0xFF059669),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25),
+                width: 1.5,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 28,
+                  offset: Offset(0, 14),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.bolt_rounded, color: Colors.amber, size: 15),
+                          SizedBox(width: 4),
+                          Text(
+                            'PROMO PINDAHAN KOS 2026',
+                            style: TextStyle(
+                              color: Colors.amber,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      tooltip: 'Tutup promo',
+                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Klaim Voucher Hemat\nHingga Rp 25.000! 🎉',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Khusus mahasiswa kos! Belanja perlengkapan kos layak pakai sekampus + paket Bundle Hemat 1-Klik.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: const Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'IGLOOP10',
+                            style: TextStyle(
+                              color: Colors.amber,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          Text(
+                            'Potongan Rp 10.000',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Divider(color: Colors.white24, height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'MABA2026',
+                            style: TextStyle(
+                              color: Color(0xFF6EE7B7),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          Text(
+                            'Diskon 10% (maks. Rp 25rb)',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(const ClipboardData(text: 'IGLOOP10'));
+                    Navigator.of(ctx).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Kode voucher IGLOOP10 disalin! Tempel saat Checkout.',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('Klaim IGLOOP10 & Belanja Sekarang'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF0F172A),
+                    minimumSize: const Size(double.infinity, 48),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _flashSaleTimer?.cancel();
     _searchCtrl.removeListener(_onSearchTextChanged);
     _searchCtrl.dispose();
     _scrollCtrl.dispose();
@@ -224,8 +449,73 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Desktop Tokopedia/Shopee Promo Hero Banner
+                  // Desktop Top Utility Strip (ala Shopee / Tokopedia)
                   if (desktop) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Wrap(
+                            spacing: 14,
+                            children: [
+                              InkWell(
+                                onTap: () => MainShell.switchTab(context, 2),
+                                child: Text(
+                                  'Mulai Berjualan',
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () => launchExternalUri(
+                                  context,
+                                  Uri.parse('https://instagram.com/loopkos.id'),
+                                  external: true,
+                                  failureMessage: 'Tidak dapat membuka Instagram.',
+                                ),
+                                child: Text(
+                                  'Ikuti Kami: @loopkos.id',
+                                  style: TextStyle(
+                                    color: AppColors.primaryText,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Wrap(
+                            spacing: 14,
+                            children: [
+                              Text(
+                                '🔒 HTTPS & UU PDP Terlindungi',
+                                style: TextStyle(
+                                  color: AppColors.priceGreen,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () =>
+                                    Navigator.of(context).pushNamed('/help'),
+                                child: Text(
+                                  'Bantuan & FAQ',
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                     Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
@@ -423,6 +713,57 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
+
+                // Trending Search Keywords (ala Shopee)
+                if (store != null) ...[
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        Text(
+                          'Populer: ',
+                          style: TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        ..._trendingKeywords.map(
+                          (kw) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InkWell(
+                              onTap: () {
+                                _searchCtrl.text = kw;
+                                _applySearch(kw);
+                              },
+                              borderRadius: BorderRadius.circular(999),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: Text(
+                                  kw,
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
 
                 // Compact dual quick-mode cards
                 Row(
@@ -741,6 +1082,173 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
 
+                // Flash Sale Pindahan Kos with Live Countdown (ala Shopee Flash Sale)
+                if (store != null &&
+                    !_isLoading &&
+                    !hasActiveFilter &&
+                    _products.length >= 4) ...[
+                  AppCard(
+                    padding: const EdgeInsets.all(14),
+                    borderColor: AppColors.warning.withValues(alpha: 0.45),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.bolt_rounded,
+                                  color: AppColors.warning,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'FLASH SALE PINDAHAN KOS',
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                _countdownBox(
+                                  _flashSaleRemaining.inHours
+                                      .toString()
+                                      .padLeft(2, '0'),
+                                ),
+                                const Text(' : ',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.warning)),
+                                _countdownBox(
+                                  (_flashSaleRemaining.inMinutes % 60)
+                                      .toString()
+                                      .padLeft(2, '0'),
+                                ),
+                                const Text(' : ',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.warning)),
+                                _countdownBox(
+                                  (_flashSaleRemaining.inSeconds % 60)
+                                      .toString()
+                                      .padLeft(2, '0'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          height: 112,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _products.take(5).length,
+                            separatorBuilder: (_, _) => const SizedBox(width: 10),
+                            itemBuilder: (context, idx) {
+                              final p = _products[idx];
+                              final price = (p['price'] as num?)?.toInt() ?? 0;
+                              final origPrice = (price * 1.25).round();
+                              return SizedBox(
+                                width: 215,
+                                child: AppCard(
+                                  padding: const EdgeInsets.all(10),
+                                  onTap: () => Navigator.of(context).pushNamed(
+                                    '/product',
+                                    arguments: p['id'].toString(),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              (p['name'] ?? '').toString(),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: AppColors.textPrimary,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.destructive
+                                                  .withValues(alpha: 0.16),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              '-20%',
+                                              style: TextStyle(
+                                                color: AppColors.destructiveText,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            AppConstants.formatRp(price),
+                                            style: TextStyle(
+                                              color: AppColors.priceGreen,
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            AppConstants.formatRp(origPrice),
+                                            style: TextStyle(
+                                              color: AppColors.mutedForeground,
+                                              fontSize: 11,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(99),
+                                        child: LinearProgressIndicator(
+                                          value: 0.72,
+                                          minHeight: 6,
+                                          backgroundColor:
+                                              AppColors.surfaceElevated,
+                                          color: AppColors.warning,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+
                 // Personalized Recommendations Carousel (Komponen #13)
                 if (store != null &&
                     !_isLoading &&
@@ -1004,6 +1512,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _countdownBox(String digits) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.warning,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        digits,
+        style: const TextStyle(
+          color: Color(0xFF0F172A),
+          fontWeight: FontWeight.w800,
+          fontSize: 12,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
   Widget _categoryChip(String? id, String label, IconData icon) {
     final selected = _selectedCategory == id;
     return Padding(
@@ -1221,6 +1748,14 @@ class _ProductGridCard extends StatelessWidget {
     final isWishlisted = store?.isWishlisted(productId) ?? false;
     final inCart = cart.items.any((i) => i.id == productId);
     final imageUrls = List<String>.from(product['imageUrls'] ?? []);
+    final fallbackPhoto = _fallbackPhotoFor(
+      (product['name'] ?? '').toString(),
+      (product['category'] ?? '').toString(),
+    );
+    final displayImageUrl =
+        imageUrls.isNotEmpty ? imageUrls.first : fallbackPhoto;
+    final rating = (product['rating'] as num?)?.toDouble() ?? 4.8;
+    final reviewsCount = (product['reviews'] as num?)?.toInt() ?? 12;
     final sellerName =
         (product['sellerName'] ?? product['seller']?['name'] ?? 'Penjual').toString();
     final location = (product['location'] ?? product['sellerCampus'] ?? '').toString();
@@ -1254,9 +1789,9 @@ class _ProductGridCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (imageUrls.isNotEmpty)
+                    if (displayImageUrl != null)
                       Image.network(
-                        imageUrls.first,
+                        displayImageUrl,
                         fit: BoxFit.cover,
                         cacheWidth: 480,
                         filterQuality: FilterQuality.low,
@@ -1362,7 +1897,28 @@ class _ProductGridCard extends StatelessWidget {
                       color: AppColors.mutedForeground,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 13,
+                        color: AppColors.warning,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        '${rating.toStringAsFixed(1)} · Terjual $reviewsCount',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Expanded(
@@ -1423,5 +1979,22 @@ class _ProductGridCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String? _fallbackPhotoFor(String name, String category) {
+    final lower = name.toLowerCase();
+    if (lower.contains('kursi')) {
+      return 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=600&q=80';
+    }
+    if (lower.contains('lampu')) {
+      return 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80';
+    }
+    if (lower.contains('dispenser')) {
+      return 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80';
+    }
+    if (lower.contains('buku') || category == 'buku') {
+      return 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80';
+    }
+    return null;
   }
 }

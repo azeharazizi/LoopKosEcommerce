@@ -20,6 +20,107 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(64);
 
+  void _showNotificationsSheet(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.notifications_active_outlined,
+                color: AppColors.primaryBright, size: 22),
+            SizedBox(width: 8),
+            Text('Notifikasi LoopKos'),
+          ],
+        ),
+        content: SizedBox(
+          width: 360,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0x2610B981),
+                  child: Icon(Icons.local_offer_outlined,
+                      color: AppColors.success, size: 18),
+                ),
+                title: Text(
+                  'Voucher IGLOOP10 & MABA2026 Aktif!',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                subtitle: Text(
+                  'Gunakan saat checkout untuk potongan hingga Rp 25.000.',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              const Divider(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0x262563EB),
+                  child: Icon(Icons.local_shipping_outlined,
+                      color: AppColors.primaryBright, size: 18),
+                ),
+                title: Text(
+                  'Pengiriman Sekampus & Resi Real-Time',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                subtitle: Text(
+                  'Pantau status pesanan & nomor resi di tab Transaksi.',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              const Divider(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0x26F59E0B),
+                  child: Icon(Icons.eco_outlined,
+                      color: AppColors.warning, size: 18),
+                ),
+                title: Text(
+                  '18+ Barang Kos Preloved Siap Diangkut!',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                subtitle: Text(
+                  'Cek Flash Sale Pindahan Kos & Paket Bundle Hemat 1-Klik.',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   int _readCartCountSafely(BuildContext context) {
     try {
       return context.watch<CartProvider>().count;
@@ -193,6 +294,37 @@ class LoopKosHeader extends StatelessWidget implements PreferredSizeWidget {
             ),
           ],
           const SizedBox(width: 4),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IconButton(
+                onPressed: () => _showNotificationsSheet(context),
+                tooltip: 'Notifikasi',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                style: IconButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.notifications_none_rounded, size: 22),
+              ),
+              Positioned(
+                right: 9,
+                top: 9,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: AppColors.destructive,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ] else
           Expanded(
             child: hasTitle
