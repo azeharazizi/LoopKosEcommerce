@@ -451,6 +451,20 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                 };
 
                                 if (isEwallet) {
+                                  final cleanDigits = (sellerPhone ?? '')
+                                      .replaceAll(RegExp(r'[^0-9]'), '');
+                                  final normalizedPhone = cleanDigits.startsWith('62')
+                                      ? '0${cleanDigits.substring(2)}'
+                                      : cleanDigits;
+                                  final vaPrefix = switch (method) {
+                                    'ewallet_gopay' => '70001',
+                                    'ewallet_shopeepay' => '122',
+                                    'ewallet_dana' => '3901',
+                                    _ => '70001',
+                                  };
+                                  final ewalletVa = normalizedPhone.isNotEmpty
+                                      ? '$vaPrefix$normalizedPhone'
+                                      : '';
                                   return Container(
                                     padding: const EdgeInsets.all(14),
                                     decoration: BoxDecoration(
@@ -466,7 +480,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'NOMOR E-WALLET ($ewalletLabel)',
+                                          'VIRTUAL ACCOUNT $ewalletLabel',
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
@@ -475,10 +489,9 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 8),
-                                        if (sellerPhone != null &&
-                                            sellerPhone.isNotEmpty) ...[
+                                        if (ewalletVa.isNotEmpty) ...[
                                           Text(
-                                            ewalletLabel,
+                                            '$ewalletLabel Virtual Account',
                                             style: TextStyle(
                                               color: AppColors.textPrimary,
                                               fontWeight: FontWeight.bold,
@@ -505,7 +518,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                               children: [
                                                 Expanded(
                                                   child: Text(
-                                                    sellerPhone,
+                                                    ewalletVa,
                                                     style: TextStyle(
                                                       color:
                                                           AppColors.textPrimary,
@@ -524,7 +537,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                                   onPressed: () {
                                                     Clipboard.setData(
                                                       ClipboardData(
-                                                        text: sellerPhone,
+                                                        text: ewalletVa,
                                                       ),
                                                     );
                                                     ScaffoldMessenger.of(
@@ -532,12 +545,12 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                                         .showSnackBar(
                                                       SnackBar(
                                                         content: Text(
-                                                          'Nomor $ewalletLabel disalin',
+                                                          'Nomor VA $ewalletLabel disalin',
                                                         ),
                                                       ),
                                                     );
                                                   },
-                                                  tooltip: 'Salin nomor e-wallet',
+                                                  tooltip: 'Salin nomor VA',
                                                   constraints:
                                                       const BoxConstraints(
                                                     minWidth: 48,
@@ -558,10 +571,10 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
-                                            'a.n. $sellerName',
+                                            'No. HP $ewalletLabel: $normalizedPhone · a.n. $sellerName',
                                             style: TextStyle(
                                               color: AppColors.textSecondary,
-                                              fontSize: 13,
+                                              fontSize: 12.5,
                                             ),
                                           ),
                                         ] else

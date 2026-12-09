@@ -22,8 +22,8 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   String _deliveryMethod = 'pickup';
   String _courierName = 'Antar ke Kos Pembeli';
-  String _paymentMethod = 'manual_transfer'; // manual_transfer | ewallet | cod
-  String _ewalletProvider = 'DANA'; // DANA | GoPay | ShopeePay
+  String _paymentMethod = 'ewallet'; // ewallet | manual_transfer | cod
+  String _ewalletProvider = 'GoPay'; // GoPay | ShopeePay | DANA
   late final TextEditingController _addressCtrl;
   final _notesCtrl = TextEditingController();
   final _voucherCtrl = TextEditingController();
@@ -623,16 +623,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               const SizedBox(height: 10),
               _paymentOption(
-                'manual_transfer',
-                'Transfer Bank Manual',
-                'Transfer ke rekening bank penjual lalu unggah bukti bayar',
-                Icons.account_balance_outlined,
-              ),
-              const SizedBox(height: 8),
-              _paymentOption(
                 'ewallet',
-                'E-Wallet (DANA / GoPay / ShopeePay)',
-                'Transfer ke nomor HP e-wallet penjual lalu unggah bukti bayar',
+                'E-Wallet (GoPay, ShopeePay, DANA)',
+                'Nomor VA e-wallet penjual muncul setelah checkout lalu unggah bukti bayar',
                 Icons.account_balance_wallet_outlined,
               ),
               if (_paymentMethod == 'ewallet') ...[
@@ -642,7 +635,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: ['DANA', 'GoPay', 'ShopeePay'].map((provider) {
+                    children: ['GoPay', 'ShopeePay', 'DANA'].map((provider) {
                       final active = _ewalletProvider == provider;
                       return ChoiceChip(
                         label: Text(provider),
@@ -667,6 +660,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                 ),
               ],
+              const SizedBox(height: 8),
+              _paymentOption(
+                'manual_transfer',
+                'Transfer Bank Manual',
+                'Nomor rekening penjual muncul setelah checkout lalu unggah bukti bayar',
+                Icons.account_balance_outlined,
+              ),
               const SizedBox(height: 8),
               _paymentOption(
                 'cod',
