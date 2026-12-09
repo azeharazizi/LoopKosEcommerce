@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants.dart';
 import '../core/theme.dart';
 import '../models/mock_data.dart';
@@ -66,13 +67,44 @@ class _HomeScreenState extends State<HomeScreen> {
         store.syncFromSupabase();
         if (!store.promoPopupShown) {
           store.markPromoPopupShown();
-          Future.delayed(const Duration(milliseconds: 650), () {
-            if (mounted) _showWelcomePromoModal();
-          });
+          _maybeShowWelcomePromo();
         }
       }
     });
     _fetchProducts();
+  }
+
+  static const _promoNextShowKey = 'loopkos_promo_next_show_ms';
+
+  Future<void> _maybeShowWelcomePromo() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final nextShowMs = prefs.getInt(_promoNextShowKey) ?? 0;
+      if (nowMs < nextShowMs) return;
+      // Default cooldown: 5 minutes before showing again on refresh
+      await prefs.setInt(
+        _promoNextShowKey,
+        nowMs + const Duration(minutes: 5).inMilliseconds,
+      );
+    } catch (_) {}
+
+    await Future.delayed(const Duration(milliseconds: 650));
+    if (mounted) {
+      await _showWelcomePromoModal();
+    }
+  }
+
+  Future<void> _markPromoClaimedCooldown() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      // If user already claimed the voucher, don't bother them for 24 hours
+      await prefs.setInt(
+        _promoNextShowKey,
+        nowMs + const Duration(hours: 24).inMilliseconds,
+      );
+    } catch (_) {}
   }
 
   Future<void> _showWelcomePromoModal() async {
@@ -235,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ElevatedButton.icon(
                   onPressed: () {
                     Clipboard.setData(const ClipboardData(text: 'IGLOOP10'));
+                    _markPromoClaimedCooldown();
                     Navigator.of(ctx).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
