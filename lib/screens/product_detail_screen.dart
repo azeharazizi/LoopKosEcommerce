@@ -64,14 +64,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     });
     try {
       final fetch = widget.loader ?? ApiService.getProduct;
-      final p = await fetch(widget.productId);
+      final fetched = Map<String, dynamic>.from(await fetch(widget.productId));
       if (!mounted) return;
+      final store = readStoreOrNull(context);
+      final fsInfo = store?.flashSaleInfoFor(widget.productId);
+      if (fsInfo != null) {
+        fetched['originalPrice'] = fsInfo.originalPrice;
+        fetched['price'] = fsInfo.flashPrice;
+        fetched['flashSaleDiscountPct'] = fsInfo.discountPct;
+      }
       setState(() {
-        _product = p;
+        _product = fetched;
         _imgIdx = 0;
         _isLoading = false;
       });
-      readStoreOrNull(context)?.recordRecentlyViewed(p);
+      store?.recordRecentlyViewed(fetched);
     } catch (_) {
       if (!mounted) return;
       if (widget.loader != null) {
@@ -788,23 +795,73 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'HARGA',
-                      style: TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.7,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          product['originalPrice'] != null
+                              ? 'HARGA FLASH SALE'
+                              : 'HARGA',
+                          style: TextStyle(
+                            color: product['originalPrice'] != null
+                                ? const Color(0xFFEE4D2D)
+                                : AppColors.mutedForeground,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                        if (product['flashSaleDiscountPct'] != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFE97A),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: Text(
+                              '⚡ -${product['flashSaleDiscountPct']}%',
+                              style: const TextStyle(
+                                color: Color(0xFFEE4D2D),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      AppConstants.formatRp((product['price'] as num?) ?? 0),
-                      style: TextStyle(
-                        color: AppColors.priceGreen,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Wrap(
+                      spacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          AppConstants.formatRp((product['price'] as num?) ?? 0),
+                          style: TextStyle(
+                            color: product['originalPrice'] != null
+                                ? (AppColors.isLight
+                                    ? const Color(0xFFEE4D2D)
+                                    : const Color(0xFFFF7A59))
+                                : AppColors.priceGreen,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (product['originalPrice'] != null)
+                          Text(
+                            AppConstants.formatRp(
+                              (product['originalPrice'] as num?) ?? 0,
+                            ),
+                            style: TextStyle(
+                              color: AppColors.mutedForeground,
+                              fontSize: 15,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),

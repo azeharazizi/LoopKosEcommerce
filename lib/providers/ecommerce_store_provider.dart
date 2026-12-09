@@ -11,7 +11,36 @@ class EcommerceStoreProvider extends ChangeNotifier {
   final Set<String> _wishlistIds = {};
   final Map<String, List<ReviewModel>> _reviewsByProduct = {};
   final Map<String, int> _stockOverrides = {};
+  final Map<String, ({int flashPrice, int originalPrice, int discountPct})>
+      _flashSalePricing = {};
   final Map<String, Map<String, dynamic>> _txMetaById = {};
+
+  static const List<int> _flashDiscountTiers = [25, 30, 20, 35, 18];
+
+  void registerFlashSalePricing(List<Map<String, dynamic>> items) {
+    _flashSalePricing.clear();
+    for (int i = 0; i < items.length; i++) {
+      final p = items[i];
+      final id = p['id'].toString();
+      final origPrice = (p['price'] as num?)?.toInt() ?? 0;
+      if (origPrice <= 0) continue;
+      final pct = _flashDiscountTiers[i % _flashDiscountTiers.length];
+      final raw = (origPrice * (100 - pct) / 100).round();
+      final rounded = raw >= 10000 ? ((raw / 1000).round() * 1000) : raw;
+      final flashPrice =
+          rounded < origPrice ? (rounded > 0 ? rounded : raw) : (origPrice - 1000).clamp(1000, origPrice);
+      _flashSalePricing[id] = (
+        flashPrice: flashPrice,
+        originalPrice: origPrice,
+        discountPct: pct,
+      );
+    }
+  }
+
+  ({int flashPrice, int originalPrice, int discountPct})? flashSaleInfoFor(
+    String productId,
+  ) =>
+      _flashSalePricing[productId];
   List<Map<String, dynamic>> _liveProducts = [];
   final List<Map<String, dynamic>> _recentlyViewed = [];
   List<Map<String, dynamic>> _localTransactions = [];

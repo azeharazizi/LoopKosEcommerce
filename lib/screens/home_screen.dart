@@ -554,8 +554,27 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedCondition != null ||
         _wishlistOnly ||
         _sortBy != 'newest';
+    final showFlashSale = store != null &&
+        !_isLoading &&
+        !hasActiveFilter &&
+        _products.length >= 5;
+    final flashSaleProducts = showFlashSale
+        ? _products.take(5).toList()
+        : const <Map<String, dynamic>>[];
+    if (showFlashSale) {
+      store.registerFlashSalePricing(flashSaleProducts);
+    }
+    final flashSaleIds =
+        flashSaleProducts.map((p) => p['id'].toString()).toSet();
+    final catalogProducts = showFlashSale
+        ? visibleProducts
+            .where((p) => !flashSaleIds.contains(p['id'].toString()))
+            .toList()
+        : visibleProducts;
     final recommendations = _products
-        .where((p) => ((p['rating'] as num?) ?? 0) >= 4.7)
+        .where((p) =>
+            !flashSaleIds.contains(p['id'].toString()) &&
+            ((p['rating'] as num?) ?? 0) >= 4.7)
         .take(5)
         .toList();
     final viewportWidth = MediaQuery.sizeOf(context).width;
@@ -622,7 +641,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         desktop: desktop,
                         isNarrow: isNarrow,
                         hasActiveFilter: hasActiveFilter,
-                        visibleProducts: visibleProducts,
+                        visibleProducts: catalogProducts,
+                        flashSaleProducts: flashSaleProducts,
                         recommendations: recommendations,
                       ),
                       if (_isLoading)
@@ -634,21 +654,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             viewportWidth: viewportWidth,
                             hPad: hPad,
                             gridAspectRatio: gridAspectRatio,
-                            visibleProducts: visibleProducts,
+                            visibleProducts: catalogProducts,
                           ),
                         )
-                      else if (visibleProducts.isEmpty)
+                      else if (catalogProducts.isEmpty)
                         _buildEmptyProductsCard(hasActiveFilter)
                       else
                         ...List.generate(
-                          (visibleProducts.length / gridCols).ceil(),
+                          (catalogProducts.length / gridCols).ceil(),
                           (rowIndex) => _buildProductRow(
                             rowIndex: rowIndex,
                             gridCols: gridCols,
                             viewportWidth: viewportWidth,
                             hPad: hPad,
                             gridAspectRatio: gridAspectRatio,
-                            visibleProducts: visibleProducts,
+                            visibleProducts: catalogProducts,
                           ),
                         ),
                     ],
@@ -666,9 +686,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   itemCount: 2 +
                       (_isLoading
                           ? 2
-                          : visibleProducts.isEmpty
+                          : catalogProducts.isEmpty
                               ? 1
-                              : (visibleProducts.length / gridCols).ceil()),
+                              : (catalogProducts.length / gridCols).ceil()),
                   itemBuilder: (context, itemIndex) {
                     if (itemIndex == 0) {
                       return _buildHomeHeaderSection(
@@ -677,22 +697,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         desktop: desktop,
                         isNarrow: isNarrow,
                         hasActiveFilter: hasActiveFilter,
-                        visibleProducts: visibleProducts,
+                        visibleProducts: catalogProducts,
+                        flashSaleProducts: flashSaleProducts,
                         recommendations: recommendations,
                       );
                     }
 
                     final rowCount = _isLoading
                         ? 2
-                        : visibleProducts.isEmpty
+                        : catalogProducts.isEmpty
                             ? 1
-                            : (visibleProducts.length / gridCols).ceil();
+                            : (catalogProducts.length / gridCols).ceil();
 
                     if (itemIndex == rowCount + 1) {
                       return _buildHomeFooter(context);
                     }
 
-                    if (!_isLoading && visibleProducts.isEmpty) {
+                    if (!_isLoading && catalogProducts.isEmpty) {
                       return _buildEmptyProductsCard(hasActiveFilter);
                     }
 
@@ -702,7 +723,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       viewportWidth: viewportWidth,
                       hPad: hPad,
                       gridAspectRatio: gridAspectRatio,
-                      visibleProducts: visibleProducts,
+                      visibleProducts: catalogProducts,
                     );
                   },
                 ),
@@ -866,6 +887,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required bool isNarrow,
     required bool hasActiveFilter,
     required List<Map<String, dynamic>> visibleProducts,
+    required List<Map<String, dynamic>> flashSaleProducts,
     required List<Map<String, dynamic>> recommendations,
   }) {
     return Column(
@@ -1552,14 +1574,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 14),
                 ],
 
-                // Flash Sale Pindahan Kos with Live Countdown (ala Shopee Flash Sale)
-                if (store != null &&
-                    !_isLoading &&
-                    !hasActiveFilter &&
-                    _products.length >= 4) ...[
+                // Flash Sale Pindahan Kos with Shopee-style Visual Cards & Real Discounts
+                if (store != null && flashSaleProducts.isNotEmpty) ...[
                   AppCard(
                     padding: const EdgeInsets.all(14),
-                    borderColor: AppColors.warning.withValues(alpha: 0.45),
+                    borderColor: const Color(0xFFEE4D2D).withValues(alpha: 0.45),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1571,129 +1590,334 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   const Icon(
                                     Icons.bolt_rounded,
-                                    color: AppColors.warning,
-                                    size: 20,
+                                    color: Color(0xFFEE4D2D),
+                                    size: 22,
                                   ),
                                   const SizedBox(width: 4),
-                                  Expanded(
+                                  Flexible(
                                     child: Text(
-                                      isNarrow
-                                          ? 'FLASH SALE KOS'
-                                          : 'FLASH SALE PINDAHAN KOS',
+                                      'FLASH SALE',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: AppColors.textPrimary,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13.5,
-                                        letterSpacing: 0.3,
+                                      style: const TextStyle(
+                                        color: Color(0xFFEE4D2D),
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 15,
+                                        letterSpacing: 0.6,
                                       ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
+                                  const _FlashSaleCountdown(),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            const _FlashSaleCountdown(),
+                            if (!isNarrow)
+                              Text(
+                                'Diskon Khusus Hari Ini',
+                                style: TextStyle(
+                                  color: const Color(0xFFEE4D2D)
+                                      .withValues(alpha: 0.9),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         SizedBox(
-                          height: 112,
+                          height: 248,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount: _products.take(5).length,
-                            separatorBuilder: (_, _) => const SizedBox(width: 10),
+                            itemCount: flashSaleProducts.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 10),
                             itemBuilder: (context, idx) {
-                              final p = _products[idx];
-                              final price = (p['price'] as num?)?.toInt() ?? 0;
-                              final origPrice = (price * 1.25).round();
+                              final p = flashSaleProducts[idx];
+                              final pid = p['id'].toString();
+                              final fsInfo = store.flashSaleInfoFor(pid);
+                              final origPrice = fsInfo?.originalPrice ??
+                                  ((p['price'] as num?)?.toInt() ?? 0);
+                              final flashPrice =
+                                  fsInfo?.flashPrice ?? origPrice;
+                              final discPct = fsInfo?.discountPct ?? 20;
+                              final stock = (p['stock'] as num?)?.toInt() ?? 1;
+                              final imageUrls =
+                                  List<String>.from(p['imageUrls'] ?? []);
+                              final fallbackPhoto =
+                                  _ProductGridCard.fallbackPhotoFor(
+                                (p['name'] ?? '').toString(),
+                                (p['category'] ?? '').toString(),
+                              );
+                              final displayImg = imageUrls.isNotEmpty
+                                  ? imageUrls.first
+                                  : fallbackPhoto;
+                              final categoryIcon = AppConstants.categoryIconData(
+                                p['category']?.toString(),
+                              );
+
                               return SizedBox(
-                                width: isNarrow ? 186 : 215,
-                                child: AppCard(
-                                  padding: const EdgeInsets.all(10),
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    '/product',
-                                    arguments: p['id'].toString(),
+                                width: isNarrow ? 150 : 172,
+                                child: Material(
+                                  color: AppColors.surfaceElevated,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    side: BorderSide(color: AppColors.border),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              (p['name'] ?? '').toString(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 13,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: () =>
+                                        Navigator.of(context).pushNamed(
+                                      '/product',
+                                      arguments: pid,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        // Product Photo + Shopee-style badges
+                                        SizedBox(
+                                          height: 132,
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              Container(
+                                                color: AppColors.card,
+                                                child: displayImg != null
+                                                    ? Image.network(
+                                                        displayImg,
+                                                        fit: BoxFit.cover,
+                                                        cacheWidth: 280,
+                                                        filterQuality:
+                                                            FilterQuality.low,
+                                                        errorBuilder: (_, _, _) =>
+                                                            Center(
+                                                          child: Icon(
+                                                            categoryIcon,
+                                                            size: 36,
+                                                            color: AppColors
+                                                                .primaryText,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    : Center(
+                                                        child: Icon(
+                                                          categoryIcon,
+                                                          size: 36,
+                                                          color: AppColors
+                                                              .primaryText,
+                                                        ),
+                                                      ),
                                               ),
-                                            ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.destructive
-                                                  .withValues(alpha: 0.16),
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Text(
-                                              '-20%',
-                                              style: TextStyle(
-                                                color: AppColors.destructiveText,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
+                                              // Top-left KOS ORI badge
+                                              Positioned(
+                                                top: 6,
+                                                left: 6,
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        const Color(0xFFD0011B),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                  ),
+                                                  child: const Text(
+                                                    'KOS ORI',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 9,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            AppConstants.formatRp(price),
-                                            style: TextStyle(
-                                              color: AppColors.priceGreen,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 13.5,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Flexible(
-                                            child: Text(
-                                              AppConstants.formatRp(origPrice),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: AppColors.mutedForeground,
-                                                fontSize: 11,
-                                                decoration:
-                                                    TextDecoration.lineThrough,
+                                              // Top-right discount badge
+                                              Positioned(
+                                                top: 6,
+                                                right: 6,
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2.5,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        const Color(0xFFFFE97A),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5),
+                                                  ),
+                                                  child: Text(
+                                                    '⚡-$discPct%',
+                                                    style: const TextStyle(
+                                                      color: Color(0xFFEE4D2D),
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
+                                              // Bottom-left PROMO XTRA tag
+                                              Positioned(
+                                                bottom: 6,
+                                                left: 6,
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 5,
+                                                    vertical: 2,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    gradient:
+                                                        const LinearGradient(
+                                                      colors: [
+                                                        Color(0xFFFFB703),
+                                                        Color(0xFFFB8500),
+                                                      ],
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                  ),
+                                                  child: const Text(
+                                                    'PROMO XTRA',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 8.5,
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(99),
-                                        child: LinearProgressIndicator(
-                                          value: 0.72,
-                                          minHeight: 6,
-                                          backgroundColor:
-                                              AppColors.surfaceElevated,
-                                          color: AppColors.warning,
                                         ),
-                                      ),
-                                    ],
+                                        // Details: Name, Real Discount Price, Strikethrough Original, Flame Bar
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                              8,
+                                              7,
+                                              8,
+                                              8,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  (p['name'] ?? '').toString(),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      AppConstants.formatRp(
+                                                        flashPrice,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: AppColors.isLight
+                                                            ? const Color(
+                                                                0xFFEE4D2D)
+                                                            : const Color(
+                                                                0xFFFF7A59),
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        fontSize: 14.5,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      AppConstants.formatRp(
+                                                        origPrice,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .mutedForeground,
+                                                        fontSize: 10.5,
+                                                        decoration:
+                                                            TextDecoration
+                                                                .lineThrough,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                // Shopee-style flame stock bar
+                                                Container(
+                                                  height: 19,
+                                                  decoration: BoxDecoration(
+                                                    gradient:
+                                                        const LinearGradient(
+                                                      colors: [
+                                                        Color(0xFFEE4D2D),
+                                                        Color(0xFFFF8C61),
+                                                      ],
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            999),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      const Icon(
+                                                        Icons
+                                                            .local_fire_department_rounded,
+                                                        size: 13,
+                                                        color:
+                                                            Color(0xFFFFE97A),
+                                                      ),
+                                                      const SizedBox(width: 3),
+                                                      Text(
+                                                        stock <= 3
+                                                            ? 'TERSISA $stock'
+                                                            : 'STOK TERBATAS',
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 9.5,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                          letterSpacing: 0.3,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               );
@@ -2141,15 +2365,17 @@ class _FlashSaleCountdownState extends State<_FlashSaleCountdown> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.warning,
-        borderRadius: BorderRadius.circular(6),
+        color: AppColors.isLight
+            ? const Color(0xFF1E293B)
+            : const Color(0xFFEE4D2D),
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
         digits,
         style: const TextStyle(
-          color: Color(0xFF0F172A),
+          color: Colors.white,
           fontWeight: FontWeight.w800,
-          fontSize: 12,
+          fontSize: 11.5,
           fontFeatures: [FontFeature.tabularFigures()],
         ),
       ),
@@ -2350,7 +2576,7 @@ class _ProductGridCard extends StatelessWidget {
     final isWishlisted = store?.isWishlisted(productId) ?? false;
     final inCart = cart.items.any((i) => i.id == productId);
     final imageUrls = List<String>.from(product['imageUrls'] ?? []);
-    final fallbackPhoto = _fallbackPhotoFor(
+    final fallbackPhoto = fallbackPhotoFor(
       (product['name'] ?? '').toString(),
       (product['category'] ?? '').toString(),
     );
@@ -2628,7 +2854,7 @@ class _ProductGridCard extends StatelessWidget {
     );
   }
 
-  static String? _fallbackPhotoFor(String name, String category) {
+  static String? fallbackPhotoFor(String name, String category) {
     final lower = name.toLowerCase();
     if (lower.contains('kursi')) {
       return 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=600&q=80';
