@@ -30,7 +30,6 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
   XFile? _proofFile;
   Uint8List? _proofBytes;
   bool _isUploading = false;
-  bool _isSimulatingGateway = false;
   bool _proofSubmitted = false;
 
   @override
@@ -82,6 +81,29 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
         found = store.enrichTransaction(found);
       }
 
+      if (found != null && widget.loader == null) {
+        final hasBank =
+            (found['sellerBankAccount']?.toString().isNotEmpty ?? false);
+        final hasPhone = (found['sellerPhone']?.toString().isNotEmpty ?? false);
+        if (!hasBank || !hasPhone) {
+          final sellerInfo = await ApiService.getSellerPaymentInfo(
+            found['sellerId']?.toString(),
+          );
+          if (sellerInfo != null) {
+            found = {
+              ...found,
+              if (!hasPhone && (sellerInfo['phone']?.toString().isNotEmpty ?? false))
+                'sellerPhone': sellerInfo['phone'],
+              if (!hasBank &&
+                  (sellerInfo['bank_account']?.toString().isNotEmpty ?? false))
+                'sellerBankAccount': sellerInfo['bank_account'],
+              if (sellerInfo['bank_name']?.toString().isNotEmpty ?? false)
+                'sellerBankName': sellerInfo['bank_name'],
+            };
+          }
+        }
+      }
+
       if (!mounted) return;
       setState(() {
         _tx = found;
@@ -111,44 +133,6 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
       _proofFile = picked;
       _proofBytes = bytes;
     });
-  }
-
-  Future<void> _simulateGatewayPayment() async {
-    if (_tx == null) return;
-    setState(() => _isSimulatingGateway = true);
-    final txId = _tx!['id'].toString();
-    final ref = 'MID-SBX-${DateTime.now().millisecondsSinceEpoch % 1000000}';
-    final token = readAuthOrNull(context)?.accessToken;
-
-    if (token != null) {
-      try {
-        await ApiService.updateTransaction(token, txId, {
-          'status': 'payment_verified',
-          'paymentGatewayRef': ref,
-        });
-      } catch (_) {
-        // Fallback to local store overlay if Edge Function restricts buyer status update
-      }
-    }
-
-    if (!mounted) return;
-    readStoreOrNull(context)?.updateTransactionMeta(txId, {
-      'status': 'payment_verified',
-      'paymentGatewayRef': ref,
-    });
-    setState(() {
-      _isSimulatingGateway = false;
-      _tx = {
-        ..._tx!,
-        'status': 'payment_verified',
-        'paymentGatewayRef': ref,
-      };
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Pembayaran Sandbox berhasil! Ref: $ref'),
-      ),
-    );
   }
 
   Future<void> _submitProof() async {
@@ -349,125 +333,14 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                               final method =
                                   (tx['paymentMethod'] ?? 'manual_transfer')
                                       .toString();
-                              final isSandbox = method == 'ewallet_qris' ||
-                                  method == 'gateway_va';
+                              final isEwallet = method.startsWith('ewallet');
+                              final ewalletLabel = switch (method) {
+                                'ewallet_dana' => 'DANA',
+                                'ewallet_gopay' => 'GoPay',
+                                'ewallet_shopeepay' => 'ShopeePay',
+                                _ => 'E-Wallet (DANA / GoPay / ShopeePay)',
+                              };
                               final isCod = method == 'cod';
-                              final gwRef = tx['paymentGatewayRef']?.toString();
-
-                              if (isSandbox) {
-                                final vaNumber =
-                                    '8808 ${tx['id'].toString().replaceAll(RegExp(r'[^0-9]'), '').padRight(10, '4').substring(0, 10)}';
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      method == 'ewallet_qris'
-                                          ? 'Payment Gateway · QRIS / E-Wallet (Sandbox)'
-                                          : 'Payment Gateway · Virtual Account (Sandbox)',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Simulasi Midtrans / Xendit Sandbox untuk pengujian transaksi E-Commerce (tanpa potong saldo asli).',
-                                      style: TextStyle(
-                                        color: AppColors.mutedForeground,
-                                        fontSize: 13,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Container(
-                                      padding: const EdgeInsets.all(14),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.surfaceElevated,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: AppColors.primaryBright
-                                              .withValues(alpha: 0.45),
-                                        ),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          Icon(
-                                            method == 'ewallet_qris'
-                                                ? Icons.qr_code_2_rounded
-                                                : Icons.account_balance_rounded,
-                                            size: 64,
-                                            color: AppColors.primaryText,
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            method == 'ewallet_qris'
-                                                ? 'QRIS Sandbox · GoPay / OVO / DANA / ShopeePay'
-                                                : 'VA Sandbox: $vaNumber',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: AppColors.textPrimary,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                          if (gwRef != null &&
-                                              gwRef.isNotEmpty) ...[
-                                            const SizedBox(height: 6),
-                                            Text(
-                                              'Ref Gateway: $gwRef',
-                                              style: TextStyle(
-                                                color: AppColors.priceGreen,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    if (status == 'pending_payment') ...[
-                                      const SizedBox(height: 12),
-                                      ElevatedButton.icon(
-                                        onPressed: _isSimulatingGateway
-                                            ? null
-                                            : _simulateGatewayPayment,
-                                        icon: const Icon(
-                                          Icons.bolt_rounded,
-                                          size: 18,
-                                        ),
-                                        label: Text(
-                                          _isSimulatingGateway
-                                              ? 'Memproses Sandbox...'
-                                              : 'Simulasikan Bayar Sekarang (Sandbox)',
-                                        ),
-                                        style: ElevatedButton.styleFrom(
-                                          minimumSize: const Size(48, 48),
-                                          backgroundColor: AppColors.success,
-                                          foregroundColor: Colors.white,
-                                        ),
-                                      ),
-                                    ] else ...[
-                                      const SizedBox(height: 12),
-                                      OutlinedButton.icon(
-                                        onPressed: () =>
-                                            MainShell.switchTab(context, 3),
-                                        icon: const Icon(
-                                          Icons.receipt_long_outlined,
-                                          size: 18,
-                                        ),
-                                        label: const Text(
-                                          'Lanjut Pantau Pesanan & Resi',
-                                        ),
-                                        style: OutlinedButton.styleFrom(
-                                          minimumSize: const Size(48, 48),
-                                        ),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 14),
-                                  ],
-                                );
-                              }
 
                               if (isCod) {
                                 return Column(
@@ -483,7 +356,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Pesanan COD kamu sudah terkonfirmasi! Siapkan pembayaran tunai/QRIS saat serah terima barang dengan penjual.',
+                                      'Pesanan COD kamu sudah terkonfirmasi! Siapkan pembayaran tunai sesuai total tagihan saat serah terima barang dengan penjual.',
                                       style: TextStyle(
                                         color: AppColors.priceGreen,
                                         fontSize: 13,
@@ -505,7 +378,31 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                         minimumSize: const Size(48, 48),
                                       ),
                                     ),
-                                    const SizedBox(height: 14),
+                                  ],
+                                );
+                              }
+
+                              if (isEwallet) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Pembayaran E-Wallet · $ewalletLabel',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Transfer ke nomor $ewalletLabel penjual sesuai nominal tagihan lalu unggah bukti bayar agar penjual dapat memverifikasi pesanan.',
+                                      style: TextStyle(
+                                        color: AppColors.mutedForeground,
+                                        fontSize: 13,
+                                        height: 1.4,
+                                      ),
+                                    ),
                                   ],
                                 );
                               }
@@ -514,16 +411,16 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Pembayaran Manual',
+                                    'Transfer Bank Manual',
                                     style: TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.textPrimary,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    'Transfer sesuai nominal tagihan lalu unggah bukti transfer agar penjual dapat memverifikasi pesanan.',
+                                    'Transfer sesuai nominal tagihan ke rekening penjual lalu unggah bukti transfer agar penjual dapat memverifikasi pesanan.',
                                     style: TextStyle(
                                       color: AppColors.mutedForeground,
                                       fontSize: 13,
@@ -536,113 +433,272 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Bank Info
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceElevated,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'INFORMASI REKENING',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.mutedForeground,
-                                    letterSpacing: 0.7,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                if (bankAccount != null && bankAccount.isNotEmpty) ...[
-                                  Text(
-                                    bankName,
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Container(
-                                    padding: const EdgeInsets.only(
-                                      left: 12,
-                                      right: 4,
-                                      top: 4,
-                                      bottom: 4,
-                                    ),
+                          // Payment destination card matching the buyer's chosen method
+                          if ((tx['paymentMethod'] ?? 'manual_transfer')
+                                  .toString() !=
+                              'cod') ...[
+                            Builder(
+                              builder: (_) {
+                                final method =
+                                    (tx['paymentMethod'] ?? 'manual_transfer')
+                                        .toString();
+                                final isEwallet = method.startsWith('ewallet');
+                                final ewalletLabel = switch (method) {
+                                  'ewallet_dana' => 'DANA',
+                                  'ewallet_gopay' => 'GoPay',
+                                  'ewallet_shopeepay' => 'ShopeePay',
+                                  _ => 'E-Wallet',
+                                };
+
+                                if (isEwallet) {
+                                  return Container(
+                                    padding: const EdgeInsets.all(14),
                                     decoration: BoxDecoration(
-                                      color: AppColors.card,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: AppColors.border),
+                                      color: AppColors.surfaceElevated,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: AppColors.primaryBright
+                                            .withValues(alpha: 0.4),
+                                      ),
                                     ),
-                                    child: Row(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            bankAccount,
+                                        Text(
+                                          'NOMOR E-WALLET ($ewalletLabel)',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.mutedForeground,
+                                            letterSpacing: 0.7,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        if (sellerPhone != null &&
+                                            sellerPhone.isNotEmpty) ...[
+                                          Text(
+                                            ewalletLabel,
                                             style: TextStyle(
                                               color: AppColors.textPrimary,
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.2,
-                                              fontFeatures: [
-                                                FontFeature.tabularFigures(),
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Container(
+                                            padding: const EdgeInsets.only(
+                                              left: 12,
+                                              right: 4,
+                                              top: 4,
+                                              bottom: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.card,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: AppColors.border,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    sellerPhone,
+                                                    style: TextStyle(
+                                                      color:
+                                                          AppColors.textPrimary,
+                                                      fontSize: 17,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      letterSpacing: 1.2,
+                                                      fontFeatures: const [
+                                                        FontFeature
+                                                            .tabularFigures(),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                                IconButton(
+                                                  onPressed: () {
+                                                    Clipboard.setData(
+                                                      ClipboardData(
+                                                        text: sellerPhone,
+                                                      ),
+                                                    );
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Nomor $ewalletLabel disalin',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                  tooltip: 'Salin nomor e-wallet',
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                    minWidth: 48,
+                                                    minHeight: 48,
+                                                  ),
+                                                  style: IconButton.styleFrom(
+                                                    minimumSize:
+                                                        const Size(48, 48),
+                                                  ),
+                                                  icon: Icon(
+                                                    Icons.copy_rounded,
+                                                    size: 20,
+                                                    color: AppColors.primaryText,
+                                                  ),
+                                                ),
                                               ],
                                             ),
                                           ),
-                                        ),
-                                        IconButton(
-                                          onPressed: () {
-                                            Clipboard.setData(
-                                              ClipboardData(text: bankAccount),
-                                            );
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(
-                                                content: Text('Nomor rekening disalin'),
-                                              ),
-                                            );
-                                          },
-                                          tooltip: 'Salin nomor rekening',
-                                          constraints: const BoxConstraints(
-                                            minWidth: 48,
-                                            minHeight: 48,
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'a.n. $sellerName',
+                                            style: TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 13,
+                                            ),
                                           ),
-                                          style: IconButton.styleFrom(
-                                            minimumSize: const Size(48, 48),
+                                        ] else
+                                          Text(
+                                            'Penjual belum mengatur nomor HP e-wallet. Hubungi penjual via WhatsApp.',
+                                            style: TextStyle(
+                                              color: AppColors.mutedForeground,
+                                              fontSize: 13,
+                                            ),
                                           ),
-                                          icon: Icon(
-                                            Icons.copy_rounded,
-                                            size: 20,
-                                            color: AppColors.primaryText,
-                                          ),
-                                        ),
                                       ],
                                     ),
+                                  );
+                                }
+
+                                return Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.border),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'a.n. $sellerName',
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'INFORMASI REKENING BANK',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.mutedForeground,
+                                          letterSpacing: 0.7,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      if (bankAccount != null &&
+                                          bankAccount.isNotEmpty) ...[
+                                        Text(
+                                          bankName,
+                                          style: TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          padding: const EdgeInsets.only(
+                                            left: 12,
+                                            right: 4,
+                                            top: 4,
+                                            bottom: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.card,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: AppColors.border,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  bankAccount,
+                                                  style: TextStyle(
+                                                    color: AppColors.textPrimary,
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w700,
+                                                    letterSpacing: 1.2,
+                                                    fontFeatures: const [
+                                                      FontFeature
+                                                          .tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              IconButton(
+                                                onPressed: () {
+                                                  Clipboard.setData(
+                                                    ClipboardData(
+                                                      text: bankAccount,
+                                                    ),
+                                                  );
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                        'Nomor rekening disalin',
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                                tooltip: 'Salin nomor rekening',
+                                                constraints:
+                                                    const BoxConstraints(
+                                                  minWidth: 48,
+                                                  minHeight: 48,
+                                                ),
+                                                style: IconButton.styleFrom(
+                                                  minimumSize:
+                                                      const Size(48, 48),
+                                                ),
+                                                icon: Icon(
+                                                  Icons.copy_rounded,
+                                                  size: 20,
+                                                  color: AppColors.primaryText,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'a.n. $sellerName',
+                                          style: TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ] else
+                                        Text(
+                                          'Penjual belum mengatur rekening. Hubungi penjual via WhatsApp.',
+                                          style: TextStyle(
+                                            color: AppColors.mutedForeground,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ] else
-                                  Text(
-                                    'Penjual belum mengatur rekening. Hubungi penjual via WhatsApp.',
-                                    style: TextStyle(
-                                      color: AppColors.mutedForeground,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                              ],
+                                );
+                              },
                             ),
-                          ),
-                          const SizedBox(height: 16),
+                            const SizedBox(height: 16),
+                          ],
 
                           // Total Bill
                           Row(

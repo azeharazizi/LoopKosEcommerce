@@ -195,6 +195,24 @@ class ApiService {
     return {'profile': Map<String, dynamic>.from(row)};
   }
 
+  static Future<Map<String, dynamic>?> getSellerPaymentInfo(
+    String? sellerId,
+  ) async {
+    if (!_isUuid(sellerId)) return null;
+    try {
+      final row = await _db
+          .from('profiles')
+          .select('name, phone, bank_name, bank_account')
+          .eq('id', sellerId!)
+          .maybeSingle()
+          .timeout(requestTimeout);
+      if (row == null) return null;
+      return Map<String, dynamic>.from(row);
+    } catch (_) {
+      return null;
+    }
+  }
+
   // --- Products ---
   static Future<List<Map<String, dynamic>>> getProducts({
     String? category,
@@ -252,7 +270,9 @@ class ApiService {
           'location': payload['location'] ?? '',
           'seller_id': user?.id,
           'seller_name': profile?['name'] ?? user?.email?.split('@').first ?? 'Penjual',
-          'seller_phone': profile?['phone'],
+          'seller_phone': (payload['sellerPhone']?.toString().isNotEmpty ?? false)
+              ? payload['sellerPhone']
+              : profile?['phone'],
           'seller_campus': profile?['campus'] ?? 'Institut Teknologi Sepuluh Nopember',
           'seller_verified': true,
           'status': 'available',
@@ -305,7 +325,9 @@ class ApiService {
           'location': payload['location'] ?? '',
           'seller_id': user?.id,
           'seller_name': profile?['name'] ?? 'Penjual',
-          'seller_phone': profile?['phone'],
+          'seller_phone': (payload['sellerPhone']?.toString().isNotEmpty ?? false)
+              ? payload['sellerPhone']
+              : profile?['phone'],
           'seller_campus': profile?['campus'] ?? 'Institut Teknologi Sepuluh Nopember',
           'status': 'available',
         })

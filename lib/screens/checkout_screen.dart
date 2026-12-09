@@ -22,7 +22,8 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   String _deliveryMethod = 'pickup';
   String _courierName = 'Antar ke Kos Pembeli';
-  String _paymentMethod = 'ewallet_qris';
+  String _paymentMethod = 'manual_transfer'; // manual_transfer | ewallet | cod
+  String _ewalletProvider = 'DANA'; // DANA | GoPay | ShopeePay
   late final TextEditingController _addressCtrl;
   final _notesCtrl = TextEditingController();
   final _voucherCtrl = TextEditingController();
@@ -180,9 +181,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               })
           .toList();
 
+      final resolvedPaymentMethod = _paymentMethod == 'ewallet'
+          ? 'ewallet_${_ewalletProvider.toLowerCase()}'
+          : _paymentMethod;
       final initialStatus =
-          _paymentMethod == 'cod' ? 'payment_verified' : 'pending_payment';
-      final gatewayRef = _paymentMethod == 'cod'
+          resolvedPaymentMethod == 'cod' ? 'payment_verified' : 'pending_payment';
+      final gatewayRef = resolvedPaymentMethod == 'cod'
           ? 'COD-${DateTime.now().millisecondsSinceEpoch % 100000}'
           : null;
 
@@ -197,7 +201,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'deliveryAddress':
             _deliveryMethod == 'pickup' ? '' : _addressCtrl.text.trim(),
         'deliveryFee': deliveryFee,
-        'paymentMethod': _paymentMethod,
+        'paymentMethod': resolvedPaymentMethod,
         'voucherCode': _appliedVoucher?.code,
         'voucherDiscount': voucherDiscount,
         'notes': _notesCtrl.text.trim(),
@@ -210,7 +214,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'id': txId,
         'buyerName': auth.user!.name,
         'status': initialStatus,
-        'paymentMethod': _paymentMethod,
+        'paymentMethod': resolvedPaymentMethod,
         'paymentGatewayRef': gatewayRef,
         'courierName': _resolvedCourierLabel,
         'voucherCode': _appliedVoucher?.code,
@@ -619,31 +623,56 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               const SizedBox(height: 10),
               _paymentOption(
-                'ewallet_qris',
-                'Payment Gateway · QRIS / E-Wallet (Sandbox)',
-                'GoPay, OVO, DANA, ShopeePay — verifikasi instan',
-                Icons.qr_code_2_rounded,
+                'manual_transfer',
+                'Transfer Bank Manual',
+                'Transfer ke rekening bank penjual lalu unggah bukti bayar',
+                Icons.account_balance_outlined,
               ),
               const SizedBox(height: 8),
               _paymentOption(
-                'gateway_va',
-                'Payment Gateway · Virtual Account (Sandbox)',
-                'BCA, BRI, BNI, Mandiri VA — verifikasi otomatis',
-                Icons.account_balance_outlined,
+                'ewallet',
+                'E-Wallet (DANA / GoPay / ShopeePay)',
+                'Transfer ke nomor HP e-wallet penjual lalu unggah bukti bayar',
+                Icons.account_balance_wallet_outlined,
               ),
+              if (_paymentMethod == 'ewallet') ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: ['DANA', 'GoPay', 'ShopeePay'].map((provider) {
+                      final active = _ewalletProvider == provider;
+                      return ChoiceChip(
+                        label: Text(provider),
+                        selected: active,
+                        onSelected: (_) =>
+                            setState(() => _ewalletProvider = provider),
+                        selectedColor: AppColors.primary.withValues(alpha: 0.22),
+                        backgroundColor: AppColors.surfaceElevated,
+                        side: BorderSide(
+                          color:
+                              active ? AppColors.primaryBright : AppColors.border,
+                        ),
+                        labelStyle: TextStyle(
+                          color: active
+                              ? AppColors.primaryText
+                              : AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               _paymentOption(
                 'cod',
                 'COD (Bayar di Tempat / Sekampus)',
                 'Bayar langsung saat serah terima barang di kos/kampus',
                 Icons.handshake_outlined,
-              ),
-              const SizedBox(height: 8),
-              _paymentOption(
-                'manual_transfer',
-                'Transfer Bank Manual',
-                'Transfer ke rekening penjual lalu unggah bukti bayar',
-                Icons.upload_file_rounded,
               ),
               const SizedBox(height: 20),
               Text(

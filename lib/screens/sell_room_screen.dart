@@ -70,6 +70,9 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
 
   // Shared
   late final TextEditingController _locationCtrl;
+  late final TextEditingController _sellerPhoneCtrl;
+  late final TextEditingController _bankAccountCtrl;
+  String _bankName = '';
   DateTime? _pickupDate;
   final _notesCtrl = TextEditingController();
 
@@ -80,6 +83,10 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
     final auth = readAuthOrNull(context);
     final campus = auth?.user?.campus ?? '';
     _locationCtrl = TextEditingController(text: campus);
+    _sellerPhoneCtrl = TextEditingController(text: auth?.user?.phone ?? '');
+    _bankAccountCtrl = TextEditingController(text: auth?.user?.bankAccount ?? '');
+    final existingBank = auth?.user?.bankName ?? '';
+    _bankName = AppConstants.bankOptions.contains(existingBank) ? existingBank : '';
   }
 
   @override
@@ -94,6 +101,8 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
       item.dispose();
     }
     _locationCtrl.dispose();
+    _sellerPhoneCtrl.dispose();
+    _bankAccountCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
@@ -280,8 +289,30 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
       return;
     }
 
+    final sellerPhone = _sellerPhoneCtrl.text.trim();
+    final bankAccount = _bankAccountCtrl.text.trim();
+    if (sellerPhone.isEmpty || _bankName.isEmpty || bankAccount.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Lengkapi No. HP E-Wallet, Nama Bank, dan Nomor Rekening untuk menerima pembayaran.',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _isSubmitting = true);
     try {
+      // Simpan info pembayaran penjual ke profil agar muncul otomatis saat pembeli checkout
+      try {
+        await auth.updateProfile({
+          'phone': sellerPhone,
+          'bankName': _bankName,
+          'bankAccount': bankAccount,
+        });
+      } catch (_) {}
+
       final imageUrls = <String>[];
       for (final item in _images) {
         final uploaded = await ApiService.uploadFile(auth.accessToken!, item.file, bucket: 'images');
@@ -298,6 +329,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
           'stock': math.max(1, int.tryParse(_stockCtrl.text.trim()) ?? 1),
           'imageUrls': imageUrls,
           'location': _locationCtrl.text.trim().isEmpty ? auth.user!.campus : _locationCtrl.text.trim(),
+          'sellerPhone': sellerPhone,
         });
       } else {
         final totalPrice = _bundleTotalPrice;
@@ -322,6 +354,7 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
           'pickupDate': _pickupDate != null ? _pickupDate!.toIso8601String().split('T').first : '',
           'notes': _notesCtrl.text.trim(),
           'imageUrls': imageUrls,
+          'sellerPhone': sellerPhone,
         });
       }
 
@@ -1054,6 +1087,92 @@ class _SellRoomScreenState extends State<SellRoomScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Catatan Tambahan',
                           hintText: 'Bisa COD area kampus...',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceElevated,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primaryBright.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  size: 18,
+                                  color: AppColors.primaryBright,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Info Pembayaran Penjual (Wajib)',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Ditampilkan ke pembeli saat checkout sesuai metode yang dipilih (Transfer Bank / DANA / GoPay / ShopeePay).',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.mutedForeground,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _sellerPhoneCtrl,
+                              keyboardType: TextInputType.phone,
+                              style: TextStyle(color: AppColors.textPrimary),
+                              decoration: const InputDecoration(
+                                labelText: 'No. HP / E-Wallet (DANA, GoPay, ShopeePay) *',
+                                hintText: '081234567890',
+                                isDense: true,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            DropdownButtonFormField<String>(
+                              initialValue: _bankName.isEmpty ? null : _bankName,
+                              dropdownColor: AppColors.card,
+                              style: TextStyle(color: AppColors.textPrimary),
+                              decoration: const InputDecoration(
+                                labelText: 'Nama Bank *',
+                                hintText: 'Pilih bank penerima',
+                                isDense: true,
+                              ),
+                              items: AppConstants.bankOptions
+                                  .map(
+                                    (b) => DropdownMenuItem(
+                                      value: b,
+                                      child: Text(b),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) => setState(() => _bankName = v ?? ''),
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _bankAccountCtrl,
+                              keyboardType: TextInputType.number,
+                              style: TextStyle(color: AppColors.textPrimary),
+                              decoration: const InputDecoration(
+                                labelText: 'Nomor Rekening Bank *',
+                                hintText: 'Contoh: 1234567890',
+                                isDense: true,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
