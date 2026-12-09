@@ -935,14 +935,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           Wrap(
                             spacing: 14,
                             children: [
-                              Text(
-                                '🔒 HTTPS & UU PDP Terlindungi',
-                                style: TextStyle(
-                                  color: AppColors.priceGreen,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
                               InkWell(
                                 onTap: _showCouponsModal,
                                 child: Text(
